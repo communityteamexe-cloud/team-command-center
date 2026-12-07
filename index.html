@@ -113,7 +113,7 @@ body.pre .app{grid-template-columns:1fr}body.pre aside,body.pre .mb{display:none
 /* ===== Backend: Google Sheets API ตรงจากเบราว์เซอร์ (ไม่ใช้ Apps Script) ===== */
 const CFG={clientId:'730724941237-bckstjba2u8lgncckjejuopme8c959vu.apps.googleusercontent.com',sheetId:'1tnVRdBpljvghiGTUfnCkf_ufjOCiNDv9qNy08NJwivI',
  scope:'https://www.googleapis.com/auth/spreadsheets openid email'};
-const MODS=[["Comments", ["วันที่", "งาน (แถว)", "ผู้เขียน", "ข้อความ", "หัวหน้าช่วย", "Note"]], ["CheckIn", ["วันที่", "ชื่อ", "พลังงาน (1-5)", "ภาระงาน (1-5)", "สัปดาห์นี้ทำอะไร", "ติดปัญหา", "ต้องการให้ช่วย", "Note"]], ["OneOnOne", ["วันที่", "ชื่อ", "หัวข้อที่คุย", "สิ่งที่ตกลง", "ติดตามวันที่", "สถานะ", "Note"]], ["Shifts", ["วันที่", "ชื่อ", "กะ", "Note"]], ["Leave", ["วันที่เริ่ม", "วันที่สิ้นสุด", "ชื่อ", "ประเภท", "เหตุผล", "สถานะ", "Note"]], ["Handover", ["วันที่", "จากกะ", "ผู้ส่ง", "ผู้รับ", "เคสค้าง", "เรื่องต้องระวัง", "รับทราบ", "Note"]], ["Incidents", ["วันที่", "หัวข้อ", "ระดับ", "รายละเอียด", "ผู้รับผิดชอบ", "สถานะ", "ปิดเมื่อ", "สรุปหลังปิด", "Note"]], ["Announce", ["วันที่", "หัวข้อ", "ข้อความ", "ปักหมุด", "ผู้ประกาศ", "อ่านแล้ว", "Note"]], ["KB", ["หมวด", "หัวข้อ", "คำตอบ", "ใช้ไปแล้ว (ครั้ง)", "อัปเดตล่าสุด", "Note"]], ["Feedback", ["วันที่", "ประเภท", "หัวข้อ", "รายละเอียด", "จำนวนผู้เล่น", "สถานะ", "ผู้แจ้ง", "Note"]], ["Content", ["วันที่โพสต์", "ช่องทาง", "หัวข้อ", "สถานะ", "ผู้รับผิดชอบ", "Engagement", "Note"]], ["VIP", ["ชื่อผู้เล่น / ID", "ระดับ", "เรื่อง", "ผู้ดูแล", "ติดตามวันที่", "สถานะ", "Note"]], ["OKR", ["ไตรมาส", "เป้าหมาย", "ตัวชี้วัด", "เป้า", "ทำได้", "เจ้าของ", "Note"]], ["Kudos", ["วันที่", "จาก", "ถึง", "ข้อความ", "Note"]], ["Skills", ["ชื่อ", "ทักษะ", "ระดับ (1-5)", "สอนคนอื่นได้", "Note"]], ["Workload", ["ประเภทงาน", "นาทีต่อชิ้น", "จำนวนต่อเดือน", "Note"]], ["Users", ["อีเมล", "ชื่อเล่น", "สิทธิ์ (Manager/Admin/Staff)", "Note"]], ["Settings", ["คีย์", "ค่า", "Note"]], ["Log", ["เวลา", "ผู้ใช้", "การกระทำ", "ชีท", "แถว", "รายละเอียด", "Note"]]];
+const MODS=[["Comments", ["วันที่", "งาน (แถว)", "ผู้เขียน", "ข้อความ", "หัวหน้าช่วย", "Note"]], ["CheckIn", ["วันที่", "ชื่อ", "พลังงาน (1-5)", "ภาระงาน (1-5)", "สัปดาห์นี้ทำอะไร", "ติดปัญหา", "ต้องการให้ช่วย", "Note"]], ["OneOnOne", ["วันที่", "ชื่อ", "หัวข้อที่คุย", "สิ่งที่ตกลง", "ติดตามวันที่", "สถานะ", "Note"]], ["Shifts", ["วันที่", "ชื่อ", "กะ", "Note"]], ["Leave", ["วันที่เริ่ม", "วันที่สิ้นสุด", "ชื่อ", "ประเภท", "เหตุผล", "สถานะ", "Note"]], ["Handover", ["วันที่", "จากกะ", "ผู้ส่ง", "ผู้รับ", "เคสค้าง", "เรื่องต้องระวัง", "รับทราบ", "Note"]], ["Incidents", ["วันที่", "หัวข้อ", "ระดับ", "รายละเอียด", "ผู้รับผิดชอบ", "สถานะ", "ปิดเมื่อ", "สรุปหลังปิด", "Note"]], ["Announce", ["วันที่", "หัวข้อ", "ข้อความ", "ปักหมุด", "ผู้ประกาศ", "อ่านแล้ว", "Note"]], ["KB", ["หมวด", "หัวข้อ", "คำตอบ", "ใช้ไปแล้ว (ครั้ง)", "อัปเดตล่าสุด", "Note"]], ["Feedback", ["วันที่", "ประเภท", "หัวข้อ", "รายละเอียด", "จำนวนผู้เล่น", "สถานะ", "ผู้แจ้ง", "Note"]], ["Content", ["วันที่โพสต์", "ช่องทาง", "หัวข้อ", "สถานะ", "ผู้รับผิดชอบ", "Engagement", "Note"]], ["VIP", ["ชื่อผู้เล่น / ID", "ระดับ", "เรื่อง", "ผู้ดูแล", "ติดตามวันที่", "สถานะ", "Note"]], ["OKR", ["ไตรมาส", "เป้าหมาย", "ตัวชี้วัด", "เป้า", "ทำได้", "เจ้าของ", "Note"]], ["Kudos", ["วันที่", "จาก", "ถึง", "ข้อความ", "Note"]], ["Skills", ["ชื่อ", "ทักษะ", "ระดับ (1-5)", "สอนคนอื่นได้", "Note"]], ["Workload", ["ประเภทงาน", "นาทีต่อชิ้น", "จำนวนต่อเดือน", "Note"]], ["Users", ["อีเมล", "ชื่อเล่น", "สิทธิ์ (Manager/Admin/Staff)", "สถานะ (Active/ปิด)", "เข้าล่าสุด", "Note"]], ["Settings", ["คีย์", "ค่า", "Note"]], ["Permissions", ["คีย์", "ชนิด (menu/action)", "เปิดใช้", "Manager", "Admin", "Staff", "Note"]], ["Log", ["เวลา", "ผู้ใช้", "การกระทำ", "ชีท", "แถว", "รายละเอียด", "Note"]]];
 const TCOLS=['date','team','type','detail','owner','priority','due','status','done','late','note'];
 let TOKEN=null,EMAIL='',_tc=null;
 const SAPI='https://sheets.googleapis.com/v4/spreadsheets/'+CFG.sheetId;
@@ -145,7 +145,9 @@ const BE={
   const names=MODS.map(m=>m[0]).filter(n=>n!=='Log');
   const R=await batchGet(["'Tasks'!A3:K","'Team'!A3:G","'_lists'!A2:F","'วิธีใช้'!A13:B","'KPI_Target'!A3:C",...names.map(n=>`'${n}'!A3:${String.fromCharCode(64+MODS.find(m=>m[0]===n)[1].length)}`)]);
   const users=R[5+names.indexOf('Users')];let me={email:EMAIL.toLowerCase(),nick:'',role:'Staff'};
-  if(!users.some(r=>r[0]))me.role='Admin';users.forEach(r=>{if(String(r[0]).toLowerCase()===me.email){me.nick=r[1]||'';me.role=r[2]||'Staff'}});
+  if(!users.some(r=>r[0]))me.role='Admin';let urow=0;users.forEach((r,i)=>{if(String(r[0]).toLowerCase()===me.email){me.nick=r[1]||'';me.role=r[2]||'Staff';me.off=r[3]==='ปิด';urow=i+3}});
+  if(me.off)throw new Error('บัญชีนี้ถูกปิดสิทธิ์ กรุณาติดต่อ Admin');
+  if(urow&&!BE._seen){BE._seen=1;putVals([{range:`'Users'!E${urow}`,values:[[new Date().toLocaleString('sv-SE',{timeZone:'Asia/Bangkok'})]]}]).catch(()=>{})}
   const out={me,now:new Date(Date.now()+7*36e5).toISOString().slice(0,10),tasks:[],team:[],lists:{},mods:{},kpi:[]};
   R[0].forEach((r,i)=>{if(!r[3]&&!r[4])return;const o={row:i+3};TCOLS.forEach((c,j)=>o[c]=[0,6,8].includes(j)?ser(r[j]):(r[j]??''));out.tasks.push(o)});
   R[1].forEach(r=>{if(r[2])out.team.push({id:r[0],name:r[1],nick:r[2],team:r[3],role:r[4],status:r[5]})});
@@ -176,6 +178,9 @@ const BE={
  async deleteMod(n,row){const meta=await gf(SAPI+'?fields=sheets.properties');const id=meta.sheets.find(s=>s.properties.title===n).properties.sheetId;
   const [r]=await batchGet([`'${n}'!A${row}:Z${row}`]);await BE.log('ลบ',n,row,(r[0]||[]).join(' | '));
   await gf(SAPI+':batchUpdate',{method:'POST',body:JSON.stringify({requests:[{deleteDimension:{range:{sheetId:id,dimension:'ROWS',startIndex:row-1,endIndex:row}}}]})});return true},
+ async savePerms(rows){if(D.me.role!=='Admin')throw new Error('เฉพาะ Admin');
+  await gf(SAPI+'/values:batchClear',{method:'POST',body:JSON.stringify({ranges:["'Permissions'!A3:G"]})});
+  await putVals([{range:"'Permissions'!A3",values:rows}]);BE.log('แก้สิทธิ์','Permissions','',rows.length+' แถว');return true},
  async getLog(){if(D.me.role==='Staff')return[];const [r]=await batchGet(["'Log'!A3:G"]);return r.map((c,i)=>({row:i+3,c})).slice(-300).reverse()},
  async sendTestNotify(){await notifyDiscord('ทดสอบการแจ้งเตือนจาก Team Command Center');return true}};
 async function notifyDiscord(msg){const h=((D&&D.mods.Settings)||[]).find(r=>r.c[0]==='discordWebhook');if(!h||!h.c[1])return;try{await fetch(h.c[1],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:msg})})}catch(e){}}
@@ -224,7 +229,8 @@ const MOD={
  OneOnOne:{t:'บันทึก 1:1',i:'heart',g:'ดูแลคน',d:'คุยอะไร ตกลงอะไร ติดตามเมื่อไร',f:[['วันที่','d'],['ชื่อ','p'],['หัวข้อที่คุย','a'],['สิ่งที่ตกลง','a'],['ติดตามวันที่','d'],['สถานะ','s',['เปิด','ทำแล้ว']],['Note','t']],st:5,show:[0,1,2,3,4,5]},
  CheckIn:{t:'Check-in รายสัปดาห์',i:'heart',g:'ดูแลคน',d:'น้องตอบทุกศุกร์ 3 นาที',f:[['วันที่','d'],['ชื่อ','p'],['พลังงาน (1-5)','n'],['ภาระงาน (1-5)','n'],['สัปดาห์นี้ทำอะไร','a'],['ติดปัญหา','a'],['ต้องการให้ช่วย','a'],['Note','t']],show:[0,1,2,3,5,6]},
  Workload:{t:'ข้อมูลเวลาต่องาน',i:'calc',g:'วางแผน',d:'ใช้คำนวณกำลังคน',f:[['ประเภทงาน','t'],['นาทีต่อชิ้น','n'],['จำนวนต่อเดือน','n'],['Note','t']],show:[0,1,2,3],hide:1},
- Users:{t:'ผู้ใช้ & สิทธิ์',i:'set',g:'ระบบ',d:'อีเมล Google ของแต่ละคน และระดับสิทธิ์',f:[['อีเมล','t'],['ชื่อเล่น','p'],['สิทธิ์ (Manager/Admin/Staff)','s',['Manager','Admin','Staff']],['Note','t']],show:[0,1,2],hide:1,adm:1},
+ Users:{t:'ผู้ใช้ & สิทธิ์',i:'set',g:'ระบบ',d:'อีเมล Google ของแต่ละคน และระดับสิทธิ์',f:[['อีเมล','t'],['ชื่อเล่น','p'],['สิทธิ์ (Manager/Admin/Staff)','s',['Manager','Admin','Staff']],['สถานะ (Active/ปิด)','s',['Active','ปิด']],['เข้าล่าสุด','t'],['Note','t']],show:[0,1,2,3,4],hide:1,adm:1},
+ Permissions:{t:'สิทธิ์',i:'set',g:'ระบบ',d:'',f:[['คีย์','t'],['ชนิด','t'],['เปิดใช้','t'],['Manager','t'],['Admin','t'],['Staff','t'],['Note','t']],show:[0,1,2],hide:1,adm:1},
  Settings:{t:'ค่าระบบ',i:'set',g:'ระบบ',d:'อีเมลหัวหน้า Discord Webhook ฯลฯ',f:[['คีย์','t'],['ค่า','t'],['Note','t']],show:[0,1,2],hide:1,adm:1}
 };
 
@@ -236,20 +242,28 @@ const NAV=[
  ['ดูแลคน',[['care','heart','Check-in & 1:1'],['m:Announce'],['m:Kudos'],['m:Skills']]],
  ['วางแผน',[['load','bal','Workload & มอบหมาย'],['mp','calc','Man Power Calculator'],['roster','shift','กะงาน & วันลา'],['m:Content']]],
  ['ความรู้',[['m:KB'],['m:Feedback'],['ai','ai','ผู้ช่วยวิเคราะห์']]],
- ['ระบบ',[['log','log','ประวัติการแก้ไข'],['set','set','ตั้งค่า']]]];
-function navItems(){return NAV.flatMap(([g,a])=>a.map(x=>x[0].startsWith('m:')?{k:x[0],i:MOD[x[0].slice(2)].i,t:MOD[x[0].slice(2)].t,g}:{k:x[0],i:x[1],t:x[2],g}))}
+ ['ระบบ',[['log','log','ประวัติการแก้ไข'],['set','set','ตั้งค่า'],['dev','dev','Dev Tool']]]];
+IC.dev='<path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/>';
+/* ---------- สิทธิ์ ---------- */
+const ROLES=['Manager','Admin','Staff'];
+const ACTS=[['deleteTask','ลบงาน',['Manager','Admin']],['editOthers','แก้ไข/ย้ายงานของคนอื่น',['Manager','Admin','Staff']],['see11','เห็นบันทึก 1:1 และสัญญาณหมดไฟ',['Manager','Admin']],['export','Export / พิมพ์รายงาน',['Manager','Admin','Staff']],['approveLeave','อนุมัติวันลา',['Manager','Admin']],['viewLog','ดูประวัติการแก้ไข',['Manager','Admin']],['bulk','แก้หลายงานพร้อมกัน',['Manager','Admin']]];
+const MENU_DEF={log:['Manager','Admin'],set:['Manager','Admin','Staff'],dev:['Admin'],'m:Users':['Admin'],'m:Settings':['Admin'],'m:Workload':['Manager','Admin'],'m:OneOnOne':['Manager','Admin'],mp:['Manager','Admin'],load:['Manager','Admin']};
+function permRow(k){return((D&&D.mods.Permissions)||[]).find(r=>r.c[0]===k)}
+function can(k){if(k==='dev'||k==='set')return k==='dev'?D.me.role==='Admin':true;const r=permRow(k);if(r){if(r.c[2]==='ไม่')return false;return r.c[3+ROLES.indexOf(D.me.role)]!=='ไม่'}return(MENU_DEF[k]||ROLES).includes(D.me.role)}
+function canA(k){const r=permRow('act:'+k);if(r)return r.c[3+ROLES.indexOf(D.me.role)]==='ใช่';const a=ACTS.find(x=>x[0]===k);return a?a[2].includes(D.me.role):true}
+function navItems(){return NAV.flatMap(([g,a])=>a.filter(x=>!D||can(x[0])).map(x=>x[0].startsWith('m:')?{k:x[0],i:MOD[x[0].slice(2)].i,t:MOD[x[0].slice(2)].t,g}:{k:x[0],i:x[1],t:x[2],g}))}
 function drawSide(){
  const bad={board:D.tasks.filter(late).length,'m:Incidents':(D.mods.Incidents||[]).filter(r=>r.c[5]!=='ปิดแล้ว').length,mine:D.tasks.filter(t=>t.owner===myNick()&&late(t)).length};
  side.innerHTML=`<div class="brand"><div class="logo">TC</div><div>Team Command<div class="sub">${esc(D.me.nick||D.me.email||'')} · ${D.me.role}</div></div></div>`+
- NAV.map(([g,a])=>`<div class="grp">${g}</div>`+a.map(x=>{const k=x[0],m=k.startsWith('m:')?MOD[k.slice(2)]:null;
+ NAV.map(([g,a])=>[g,a.filter(x=>can(x[0]))]).filter(([g,a])=>a.length).map(([g,a])=>`<div class="grp">${g}</div>`+a.map(x=>{const k=x[0],m=k.startsWith('m:')?MOD[k.slice(2)]:null;
   return `<button class="${V===k?'on':''}" onclick="go('${k}')">${svg(m?m.i:x[1])}<span>${m?m.t:x[2]}</span>${bad[k]?`<span class="bd">${bad[k]}</span>`:''}</button>`}).join('')).join('')+
  `<div class="grp">ด่วน</div><button onclick="taskForm()">${svg('plus')}<span>เพิ่มงาน <span class="sub">(N)</span></span></button>`;
 }
-function go(k){V=k;ST.tab='';side.classList.remove('open');render();scrollTo(0,0);LS.set('tc-view',k)}
+function go(k){if(D&&!can(k)){toast('ไม่มีสิทธิ์เข้าเมนูนี้');return}V=k;ST.tab='';side.classList.remove('open');render();scrollTo(0,0);LS.set('tc-view',k)}
 
 /* ---------- ธีม ---------- */
 const ACC=[['orange','#F26522'],['violet','#7C5CFF'],['cyan','#06B6D4'],['green','#10B981'],['pink','#EC4899']];
-function theme(){const r=document.documentElement;r.dataset.accent=LS.get('tc-accent','orange');r.dataset.mode=LS.get('tc-mode','dark');
+function theme(){const r=document.documentElement;const da=D&&((D.mods.Settings||[]).find(x=>x.c[0]==='defaultAccent')||{c:[]}).c[1];r.dataset.accent=LS.get('tc-accent',da||'orange');r.dataset.mode=LS.get('tc-mode','dark');
  dots.innerHTML=ACC.map(([k,c])=>`<button aria-label="${k}" class="${r.dataset.accent===k?'on':''}" style="background:${c}" onclick="LS.set('tc-accent','${k}');theme()"></button>`).join('');
  mt.innerHTML=r.dataset.mode==='dark'?svg('sun')+' กลางวัน':svg('moon')+' กลางคืน';}
 function toggleMode(){LS.set('tc-mode',document.documentElement.dataset.mode==='dark'?'light':'dark');theme()}
@@ -262,7 +276,7 @@ function setLive(on){live.classList.toggle('off',!on);live.querySelector('span')
 setInterval(()=>{if(D&&TOKEN&&!document.hidden&&!dlg.open)load(true)},60000);
 
 function head(t,s){ttl.innerHTML=t;stl.textContent=s||''}
-function render(){if(!D)return;drawSide();const f=VIEWS[V]||(V.startsWith('m:')?()=>modView(V.slice(2)):VIEWS.dash);v.innerHTML='';f()}
+function render(){if(!D)return;if(!can(V))V='dash';drawSide();const f=VIEWS[V]||(V.startsWith('m:')?()=>modView(V.slice(2)):VIEWS.dash);v.innerHTML='';f()}
 
 /* ---------- ตัวกรอง ---------- */
 function filters(opts){
@@ -338,7 +352,7 @@ VIEWS.board=()=>{
  head(`บอร์ดงาน<span>ทีม</span>`,'ลากการ์ดเพื่อเปลี่ยนสถานะ · กด N เพื่อเพิ่มงาน');const mode=ST.tab||LS.get('tc-board','kb');
  const tabs=`<div class="tabs">${[['kb','บอร์ด'],['tb','ตาราง'],['pp','แยกตามคน'],['mt','ประชุมเช้า']].map(([k,l])=>`<button class="${mode===k?'on':''}" onclick="ST.tab='${k}';LS.set('tc-board','${k}');render()">${l}</button>`).join('')}</div>`;
  const L=applyF(D.tasks).filter(t=>ST.f.showDone||t.status!=='เสร็จ'||(t.done||'')>=ym()+'-01');
- const wip=5;let h=filters({extra:`<label class="row" style="display:flex"><input type="checkbox" style="width:auto" ${ST.f.showDone?'checked':''} onchange="ST.f.showDone=this.checked;render()"> งานเสร็จเก่า</label><button class="btn s" onclick="exportCSV()">Export CSV</button><button class="btn p s" onclick="taskForm()">+ เพิ่มงาน</button>`})+tabs+'<div style="height:12px"></div>';
+ const wip=5;let h=filters({extra:`<label class="row" style="display:flex"><input type="checkbox" style="width:auto" ${ST.f.showDone?'checked':''} onchange="ST.f.showDone=this.checked;render()"> งานเสร็จเก่า</label>${canA('export')?'<button class="btn s" onclick="exportCSV()">Export CSV</button>':''}<button class="btn p s" onclick="taskForm()">+ เพิ่มงาน</button>`})+tabs+'<div style="height:12px"></div>';
  if(mode==='kb'){h+=`<div class="kb">${D.lists.status.map(s=>{const c=L.filter(t=>t.status===s);return `<div class="col" ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="dropTo(event,'${s}',this)"><h4><span style="color:${SC[s]}">●</span>${s}<b>${c.length}</b></h4>${c.sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1).map(card).join('')}</div>`}).join('')}</div>`}
  else if(mode==='tb'){h+=taskTable(L)}
  else if(mode==='pp'){h+=`<div class="kb">${D.team.filter(p=>p.status==='Active').map(p=>{const c=L.filter(t=>t.owner===p.nick&&t.status!=='เสร็จ');return `<div class="col ${c.length>wip?'wip':''}" ondragover="event.preventDefault()" ondrop="dropOwner(event,'${esc(p.nick)}')"><h4>${av(p.nick)} ${esc(p.nick)}<b>${c.length}${c.length>wip?' ⚠':''}</b></h4>${c.map(card).join('')}</div>`}).join('')}</div>`}
@@ -347,13 +361,13 @@ VIEWS.board=()=>{
  v.innerHTML=h;
 };
 function card(t){return `<div class="card ${late(t)?'late':''}" draggable="true" ondragstart="event.dataTransfer.setData('r',${t.row})" onclick="taskForm(${t.row})">${t.priority==='ด่วน'?chip('ด่วน','var(--r)')+' ':''}${esc(t.detail)}<div class="ft">${av(t.owner).replace('av"','av" style="width:22px;height:22px;font-size:10px;background:'+avc(t.owner)+'"')}${esc(t.owner)} · ${esc(t.type)}<span style="margin-left:auto" class="${late(t)?'bad':''}">${late(t)?'เลย '+lateDays(t)+' วัน':fmtD(t.due)}</span></div></div>`}
-async function dropTo(e,s,el){el.classList.remove('drop');const r=+e.dataTransfer.getData('r'),t=D.tasks.find(x=>x.row===r);if(!t||t.status===s)return;const old=t.status;t.status=s;render();await saveTask({...t,check:t.detail},'ย้ายไป '+s,()=>saveTask({...t,status:old,check:t.detail}))}
+async function dropTo(e,s,el){el.classList.remove('drop');const r=+e.dataTransfer.getData('r'),t=D.tasks.find(x=>x.row===r);if(!t||t.status===s)return;if(t.owner!==myNick()&&!canA('editOthers'))return toast('ไม่มีสิทธิ์แก้งานของคนอื่น');const old=t.status;t.status=s;render();await saveTask({...t,check:t.detail},'ย้ายไป '+s,()=>saveTask({...t,status:old,check:t.detail}))}
 async function dropOwner(e,n){const r=+e.dataTransfer.getData('r'),t=D.tasks.find(x=>x.row===r);if(!t||t.owner===n)return;const old=t.owner;t.owner=n;render();await saveTask({...t,check:t.detail},'มอบงานให้ '+n,()=>saveTask({...t,owner:old,check:t.detail}))}
 function taskTable(L){const k=ST.sort||'due';L=[...L].sort((a,b)=>String(a[k]).localeCompare(String(b[k])));
  const H=[['date','รับงาน'],['team','ทีม'],['type','ประเภท'],['detail','รายละเอียด'],['owner','ผู้รับผิดชอบ'],['priority','ความสำคัญ'],['due','กำหนดส่ง'],['status','สถานะ'],['done','เสร็จ']];
  return `<div class="t tw"><table><thead><tr><th><input type="checkbox" style="width:auto" onchange="document.querySelectorAll('.bk').forEach(c=>c.checked=this.checked)"></th>${H.map(([k,l])=>`<th onclick="ST.sort='${k}';render()">${l}${ST.sort===k?' ↓':''}</th>`).join('')}</tr></thead><tbody>
  ${L.map(t=>`<tr class="${late(t)?'bad':''}"><td><input type="checkbox" class="bk" value="${t.row}" style="width:auto"></td>${H.map(([k])=>`<td onclick="taskForm(${t.row})">${k==='status'?chip(t[k],SC[t[k]]):k==='priority'?chip(t[k],PC[t[k]]):k==='date'||k==='due'||k==='done'?fmtD(t[k]):esc(t[k])}</td>`).join('')}</tr>`).join('')}</tbody></table>
- ${L.length?'':empty('ไม่พบงาน')}<div class="bar2" style="margin-top:10px">แก้หลายงาน: <select id="bks"><option value="">เปลี่ยนสถานะ…</option>${D.lists.status.map(s=>`<option>${s}</option>`).join('')}</select><select id="bko"><option value="">มอบให้…</option>${D.team.filter(p=>p.status==='Active').map(p=>`<option>${esc(p.nick)}</option>`).join('')}</select><button class="btn s" onclick="bulk()">ใช้กับที่เลือก</button></div></div>`}
+ ${L.length?'':empty('ไม่พบงาน')}${canA('bulk')?'':'<!--'}<div class="bar2" style="margin-top:10px">แก้หลายงาน: <select id="bks"><option value="">เปลี่ยนสถานะ…</option>${D.lists.status.map(s=>`<option>${s}</option>`).join('')}</select><select id="bko"><option value="">มอบให้…</option>${D.team.filter(p=>p.status==='Active').map(p=>`<option>${esc(p.nick)}</option>`).join('')}</select><button class="btn s" onclick="bulk()">ใช้กับที่เลือก</button></div>${canA('bulk')?'':'-->'}</div>`}
 async function bulk(){const rows=[...document.querySelectorAll('.bk:checked')].map(c=>+c.value),s=bks.value,o=bko.value;if(!rows.length||!s&&!o)return toast('เลือกงานและสิ่งที่จะเปลี่ยนก่อน');
  for(const r of rows){const t=D.tasks.find(x=>x.row===r);await api('saveTask',{...t,status:s||t.status,owner:o||t.owner,check:t.detail})}toast('อัปเดต '+rows.length+' งานแล้ว');load(true)}
 
@@ -400,12 +414,12 @@ VIEWS.care=()=>{head(`Check-in &amp; <span>1:1</span>`,'ดูแลน้อง
  const ci=D.mods.CheckIn||[],oo=D.mods.OneOnOne||[],T=today();
  const lastCi={},last11={};ci.forEach(r=>{if(!lastCi[r.c[1]]||r.c[0]>lastCi[r.c[1]].c[0])lastCi[r.c[1]]=r});oo.forEach(r=>{if(!last11[r.c[1]]||r.c[0]>last11[r.c[1]])last11[r.c[1]]=r.c[0]});
  const act=D.team.filter(p=>p.status==='Active');
- v.innerHTML=`<div class="bar2"><button class="btn p" onclick="modForm('CheckIn',null,[today(),myNick()])">ทำ Check-in ของฉัน</button>${isMgr()?`<button class="btn" onclick="modForm('OneOnOne',null,[today()])">+ บันทึก 1:1</button>`:''}<button class="btn" onclick="go('m:CheckIn')">ดู Check-in ทั้งหมด</button>${isMgr()?`<button class="btn" onclick="go('m:OneOnOne')">ดู 1:1 ทั้งหมด</button>`:''}</div>
- <div class="grid"><div class="t c12"><h3>สถานะทีม</h3><div class="tw"><table><thead><tr><th>ชื่อ</th><th>Check-in ล่าสุด</th><th>พลังงาน</th><th>ภาระงาน</th><th>ติดปัญหา</th>${isMgr()?'<th>1:1 ล่าสุด</th><th>สัญญาณ</th>':''}</tr></thead><tbody>
+ v.innerHTML=`<div class="bar2"><button class="btn p" onclick="modForm('CheckIn',null,[today(),myNick()])">ทำ Check-in ของฉัน</button>${canA("see11")?`<button class="btn" onclick="modForm('OneOnOne',null,[today()])">+ บันทึก 1:1</button>`:''}<button class="btn" onclick="go('m:CheckIn')">ดู Check-in ทั้งหมด</button>${canA("see11")?`<button class="btn" onclick="go('m:OneOnOne')">ดู 1:1 ทั้งหมด</button>`:''}</div>
+ <div class="grid"><div class="t c12"><h3>สถานะทีม</h3><div class="tw"><table><thead><tr><th>ชื่อ</th><th>Check-in ล่าสุด</th><th>พลังงาน</th><th>ภาระงาน</th><th>ติดปัญหา</th>${canA("see11")?'<th>1:1 ล่าสุด</th><th>สัญญาณ</th>':''}</tr></thead><tbody>
  ${act.map(p=>{const c=lastCi[p.nick],l=last11[p.nick],ago=l?Math.round((dd(T)-dd(l))/864e5):999,open=D.tasks.filter(t=>t.owner===p.nick&&t.status!=='เสร็จ').length;
   const burn=c&&(+c.c[2]<=2)&&(+c.c[3]>=4||open>5);
-  return `<tr><td>${av(p.nick)} ${esc(p.nick)}</td><td>${c?fmtD(c.c[0]):'<span class="warn">ยังไม่มี</span>'}</td><td class="num">${c?'⚡'.repeat(+c.c[2]||0):''}</td><td class="num">${c?c.c[3]+'/5':''}</td><td>${c?esc(c.c[5]):''}</td>${isMgr()?`<td class="${ago>30?'bad':''}">${l?fmtD(l)+` (${ago} วัน)`:'ยังไม่เคย'}</td><td>${burn?chip('เสี่ยงหมดไฟ','var(--r)'):ago>30?chip('ควรนัดคุย','var(--y)'):chip('ปกติ','var(--g)')}</td>`:''}</tr>`}).join('')}</tbody></table></div></div>
- ${isMgr()?`<div class="t c12"><h3>Action จาก 1:1 ที่ยังเปิด</h3><div class="list">${oo.filter(r=>r.c[5]!=='ทำแล้ว'&&r.c[3]).map(r=>`<div class="it ${r.c[4]&&r.c[4]<T?'late':''}" onclick="modForm('OneOnOne',${r.row})">${av(r.c[1])}<div class="m">${esc(r.c[3])}<small>${esc(r.c[1])} · ติดตาม ${fmtD(r.c[4])||'-'}</small></div></div>`).join('')||empty('ไม่มี Action ค้าง')}</div></div>`:''}</div>`};
+  return `<tr><td>${av(p.nick)} ${esc(p.nick)}</td><td>${c?fmtD(c.c[0]):'<span class="warn">ยังไม่มี</span>'}</td><td class="num">${c?'⚡'.repeat(+c.c[2]||0):''}</td><td class="num">${c?c.c[3]+'/5':''}</td><td>${c?esc(c.c[5]):''}</td>${canA("see11")?`<td class="${ago>30?'bad':''}">${l?fmtD(l)+` (${ago} วัน)`:'ยังไม่เคย'}</td><td>${burn?chip('เสี่ยงหมดไฟ','var(--r)'):ago>30?chip('ควรนัดคุย','var(--y)'):chip('ปกติ','var(--g)')}</td>`:''}</tr>`}).join('')}</tbody></table></div></div>
+ ${canA("see11")?`<div class="t c12"><h3>Action จาก 1:1 ที่ยังเปิด</h3><div class="list">${oo.filter(r=>r.c[5]!=='ทำแล้ว'&&r.c[3]).map(r=>`<div class="it ${r.c[4]&&r.c[4]<T?'late':''}" onclick="modForm('OneOnOne',${r.row})">${av(r.c[1])}<div class="m">${esc(r.c[3])}<small>${esc(r.c[1])} · ติดตาม ${fmtD(r.c[4])||'-'}</small></div></div>`).join('')||empty('ไม่มี Action ค้าง')}</div></div>`:''}</div>`};
 
 VIEWS.load=()=>{head(`Workload &amp; <span>มอบหมายงาน</span>`,'กระจายงานอย่างยุติธรรม · ลากการ์ดไปหาคนที่ว่าง');
  const act=D.team.filter(p=>p.status==='Active'),open=D.tasks.filter(t=>t.status!=='เสร็จ'),wl=D.mods.Workload||[];
@@ -442,7 +456,7 @@ VIEWS.roster=()=>{head(`กะงาน &amp; <span>วันลา</span>`,'ใ
  v.innerHTML=`<div class="bar2"><button class="btn s" onclick="ST.cal=(ST.cal||0)-1;render()">◀</button><b>สัปดาห์ ${fmtD(days[0])} – ${fmtD(days[6])}</b><button class="btn s" onclick="ST.cal=(ST.cal||0)+1;render()">▶</button><button class="btn p" onclick="modForm('Leave',null,[today(),today(),myNick(),'','','รออนุมัติ'])">ขอลา</button><button class="btn" onclick="go('m:Leave')">รายการลาทั้งหมด</button></div>
  <div class="t tw"><table><thead><tr><th>ชื่อ</th>${days.map(k=>`<th>${['จ','อ','พ','พฤ','ศ','ส','อา'][days.indexOf(k)]} ${fmtD(k)}</th>`).join('')}</tr></thead><tbody>${act.map(p=>`<tr><td>${esc(p.nick)}</td>${days.map(k=>`<td>${cell(p.nick,k)}</td>`).join('')}</tr>`).join('')}
  <tr><td><b>คนเข้างาน</b></td>${days.map(k=>{const c=cover(k);return `<td class="num ${c<2?'bad':''}">${c}${c<2?' ⚠':''}</td>`}).join('')}</tr></tbody></table></div>
- ${isMgr()?`<div class="t" style="margin-top:14px"><h3>รออนุมัติ</h3><div class="list">${lv.filter(r=>r.c[5]==='รออนุมัติ').map(r=>`<div class="it"><div class="m">${esc(r.c[2])} · ${esc(r.c[3])}<small>${fmtD(r.c[0])} – ${fmtD(r.c[1])} · ${esc(r.c[4])}</small></div><button class="btn s" onclick="approve(${r.row},'อนุมัติ')">อนุมัติ</button><button class="btn s d" onclick="approve(${r.row},'ไม่อนุมัติ')">ไม่อนุมัติ</button></div>`).join('')||empty('ไม่มีคำขอ')}</div></div>`:''}`};
+ ${canA('approveLeave')?`<div class="t" style="margin-top:14px"><h3>รออนุมัติ</h3><div class="list">${lv.filter(r=>r.c[5]==='รออนุมัติ').map(r=>`<div class="it"><div class="m">${esc(r.c[2])} · ${esc(r.c[3])}<small>${fmtD(r.c[0])} – ${fmtD(r.c[1])} · ${esc(r.c[4])}</small></div><button class="btn s" onclick="approve(${r.row},'อนุมัติ')">อนุมัติ</button><button class="btn s d" onclick="approve(${r.row},'ไม่อนุมัติ')">ไม่อนุมัติ</button></div>`).join('')||empty('ไม่มีคำขอ')}</div></div>`:''}`};
 async function approve(row,s){const r=D.mods.Leave.find(x=>x.row===row);const c=[...r.c];c[5]=s;await api('saveMod','Leave',row,c);toast(s+'แล้ว');load(true)}
 
 VIEWS.ai=()=>{head(`ผู้ช่วย<span>วิเคราะห์</span>`,'ถามข้อมูลทีมแบบพิมพ์ถาม (วิเคราะห์จากข้อมูลในระบบ)');
@@ -469,6 +483,46 @@ VIEWS.set=()=>{head(`ตั้งค่า`,'ระบบดูแลเอง�
  <div class="t c6"><h3>ค่าระบบ &amp; แจ้งเตือน</h3><p class="sub">managerEmail = อีเมลรับสรุปทุกเช้า 9 โมง และทุกศุกร์ 4 โมงเย็น · discordWebhook = ส่งเข้าห้อง Discord · wipLimit = งานค้างสูงสุดต่อคน</p><button class="btn p" onclick="go('m:Settings')">แก้ค่าระบบ</button> <button class="btn" onclick="api('sendTestNotify').then(()=>toast('ส่งทดสอบแล้ว'))">ทดสอบแจ้งเตือน</button></div>`:''}
  <div class="t c12"><h3>ประเภทงาน รายชื่อทีม และเป้า KPI</h3><p class="sub">แก้ในไฟล์ Google Sheets: ประเภทงานที่ชีท "วิธีใช้" (แถว 13 ลงไป) · รายชื่อที่ชีท "Team" · เป้าที่ชีท "KPI_Target" · ข้อมูลเวลาต่องาน: <a href="#" onclick="go('m:Workload')">แก้ที่นี่</a></p></div>
  <div class="t c12"><h3>คีย์ลัด</h3><p class="num">Ctrl+K / ค้นหา · N เพิ่มงาน · D Dashboard · B บอร์ด · M งานของฉัน · Esc ปิดหน้าต่าง</p></div></div>`};
+
+
+/* ===================== Dev Tool ===================== */
+let DEVP=null;
+VIEWS.dev=()=>{head(`Dev <span>Tool</span>`,'เปิด/ปิดเมนู ให้สิทธิ์ ถอดสิทธิ์ และตั้งค่าระบบ · เฉพาะ Admin');
+ if(D.me.role!=='Admin'){v.innerHTML=empty('เฉพาะ Admin');return}
+ const tab=ST.tab||'menu';const T=[['menu','เมนู'],['users','ผู้ใช้ & สิทธิ์'],['acts','สิทธิ์ละเอียด'],['cfg','ค่าระบบ'],['health','ตรวจสุขภาพระบบ']];
+ let h=`<div class="tabs" style="margin-bottom:14px">${T.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="ST.tab='${k}';render()">${l}</button>`).join('')}</div>`;
+ const yes=(r,i,def)=>r?r.c[i]!=='ไม่':def;
+ if(tab==='menu'){const items=navItems().filter(n=>n.k!=='dev');
+  h+=`<div class="t tw"><p class="sub">ปิด "เปิดใช้" = ซ่อนเมนูจากทุกคน · ติ๊กตำแหน่ง = ตำแหน่งนั้นเห็นเมนู (Dev Tool เห็นเฉพาะ Admin เสมอ)</p><table><thead><tr><th>กลุ่ม</th><th>เมนู</th><th>เปิดใช้</th>${ROLES.map(r=>`<th>${r}</th>`).join('')}</tr></thead><tbody>
+  ${NAV.flatMap(([g,a])=>a.filter(x=>x[0]!=='dev').map(x=>{const k=x[0],m=k.startsWith('m:')?MOD[k.slice(2)]:null,r=permRow(k),def=MENU_DEF[k]||ROLES;
+   return `<tr><td class="sub">${g}</td><td>${svg(m?m.i:x[1]).replace('<svg','<svg style="width:16px;vertical-align:-3px"')} ${m?m.t:x[2]}</td><td><input type="checkbox" class="pm" data-k="${k}" data-i="2" style="width:auto" ${yes(r,2,true)?'checked':''}></td>${ROLES.map((ro,j)=>`<td><input type="checkbox" class="pm" data-k="${k}" data-i="${3+j}" style="width:auto" ${r?(r.c[3+j]!=='ไม่'?'checked':''):(def.includes(ro)?'checked':'')}></td>`).join('')}</tr>`})).join('')}</tbody></table>
+  <div class="bar2" style="margin-top:12px"><button class="btn p" onclick="savePerms()">บันทึกสิทธิ์เมนู</button><button class="btn" onclick="resetPerms()">คืนค่าเริ่มต้น</button></div></div>`}
+ else if(tab==='users'){const U=D.mods.Users||[];
+  h+=`<div class="t tw"><div class="bar2"><button class="btn p" onclick="modForm('Users',null,['','','Staff','Active'])">+ เพิ่มผู้ใช้</button><span class="sub">ถ้ายังไม่มีผู้ใช้ในตารางนี้ ทุกคนที่ล็อกอินได้จะเป็น Admin ชั่วคราว · ตอนนี้แอปอยู่โหมด Testing คนใหม่ต้องเพิ่มใน Google Cloud ด้วย (บอกโพนี่)</span></div>
+  <table><thead><tr><th>อีเมล</th><th>ชื่อเล่น</th><th>สิทธิ์</th><th>สถานะ</th><th>เข้าล่าสุด</th><th></th></tr></thead><tbody>${U.map(r=>`<tr><td>${esc(r.c[0])}</td><td>${r.c[1]?av(r.c[1])+' '+esc(r.c[1]):''}</td>
+   <td><select style="width:auto" onchange="setUser(${r.row},2,this.value)">${ROLES.map(x=>`<option ${x===r.c[2]?'selected':''}>${x}</option>`).join('')}</select></td>
+   <td>${r.c[3]==='ปิด'?chip('ปิดสิทธิ์','var(--r)'):chip('Active','var(--g)')}</td><td class="sub">${esc(r.c[4])}</td>
+   <td><button class="btn s ${r.c[3]==='ปิด'?'':'d'}" onclick="setUser(${r.row},3,'${r.c[3]==='ปิด'?'Active':'ปิด'}')">${r.c[3]==='ปิด'?'คืนสิทธิ์':'ถอดสิทธิ์'}</button> <button class="btn s" onclick="modForm('Users',${r.row})">แก้ไข</button></td></tr>`).join('')}</tbody></table>${U.length?'':empty('ยังไม่มีผู้ใช้ กด + เพิ่มผู้ใช้')}
+  <p class="sub">ยังไม่ได้ผูกบัญชี: ${D.team.filter(p=>p.status==='Active'&&!U.some(r=>r.c[1]===p.nick)).map(p=>esc(p.nick)).join(', ')||'-'}</p></div>`}
+ else if(tab==='acts'){h+=`<div class="t tw"><table><thead><tr><th>การกระทำ</th>${ROLES.map(r=>`<th>${r}</th>`).join('')}</tr></thead><tbody>${ACTS.map(([k,l,def])=>{const r=permRow('act:'+k);return `<tr><td>${l}</td>${ROLES.map((ro,j)=>`<td><input type="checkbox" class="pa" data-k="act:${k}" data-i="${3+j}" style="width:auto" ${r?(r.c[3+j]==='ใช่'?'checked':''):(def.includes(ro)?'checked':'')}></td>`).join('')}</tr>`}).join('')}</tbody></table>
+  <div class="bar2" style="margin-top:12px"><button class="btn p" onclick="savePerms()">บันทึกสิทธิ์</button></div></div>`}
+ else if(tab==='cfg'){const S=D.mods.Settings||[],get=k=>(S.find(r=>r.c[0]===k)||{c:[]}).c[1]??'';
+  const F=[['wipLimit','งานค้างสูงสุดต่อคน (ใช้เตือนงานล้น)','number'],['hoursPerPersonMonth','ชั่วโมงทำงานต่อคนต่อเดือน (Man Power)','number'],['escalateDays','เลยกำหนดกี่วันถึงแจ้ง Manager','number'],['managerEmail','อีเมล Manager','email'],['discordWebhook','Discord Webhook URL (แจ้งเรื่องด่วน)','url'],['teamName','ชื่อทีมที่แสดงบนเว็บ','text'],['defaultAccent','สีธีมเริ่มต้น (orange/violet/cyan/green/pink)','text']];
+  h+=`<div class="t"><div class="form">${F.map(([k,l,t])=>`<label>${l}<input type="${t}" id="cfg_${k}" value="${esc(get(k))}"></label>`).join('')}</div><div class="bar2" style="margin-top:14px"><button class="btn p" onclick="saveCfg()">บันทึกค่าระบบ</button><button class="btn" onclick="api('sendTestNotify').then(()=>toast('ส่งทดสอบ Discord แล้ว (ถ้าใส่ Webhook)'))">ทดสอบแจ้งเตือน</button></div></div>`;window._cfgF=F}
+ else{const need=MODS.map(m=>m[0]),cnt=n=>(D.mods[n]||[]).length;
+  h+=`<div class="grid"><div class="t c6"><h3>ข้อมูล</h3><p>งานทั้งหมด <b class="num">${D.tasks.length}</b> · ทีม <b class="num">${D.team.length}</b> คน</p><p class="sub">ประเภทงาน ${D.lists.types.length} · สถานะ ${D.lists.status.length} · เป้า KPI ${(D.kpi||[]).filter(k=>k.target!=='').length}/${(D.kpi||[]).length} ตั้งแล้ว</p>
+  <p><a class="btn s" target="_blank" href="https://docs.google.com/spreadsheets/d/${CFG.sheetId}/edit">เปิดไฟล์ Google Sheets</a> <button class="btn s" onclick="load()">โหลดข้อมูลใหม่</button> <button class="btn s" onclick="localStorage.clear();toast('ล้างค่าในเครื่องแล้ว')">ล้างค่าในเครื่อง</button></p></div>
+  <div class="t c6"><h3>ชีทเสริม</h3>${need.map(n=>`<div class="row" style="padding:2px 0"><span style="flex:1">${n}</span><span class="num sub">${n==='Log'?'-':cnt(n)+' แถว'}</span></div>`).join('')}</div>
+  <div class="t c12"><h3>เกี่ยวกับระบบ</h3><p class="sub">เวอร์ชันเว็บ ${VER} · ผู้ใช้ ${esc(D.me.email)} (${D.me.role}) · โฮสต์ GitHub Pages · ข้อมูล Google Sheets · คิวรอส่ง ${JSON.parse(LS.get('tc-q','[]')).length} รายการ</p></div></div>`}
+ v.innerHTML=h};
+const VER='1.1 (07/12/2569)';
+function permRows(){const map={};(D.mods.Permissions||[]).forEach(r=>map[r.c[0]]=[...r.c]);
+ document.querySelectorAll('.pm,.pa').forEach(c=>{const k=c.dataset.k;if(!map[k]){const isA=k.startsWith('act:');map[k]=[k,isA?'action':'menu','ใช่','ใช่','ใช่','ใช่','']}map[k][+c.dataset.i]=c.checked?'ใช่':'ไม่'});
+ return Object.values(map).map(r=>{while(r.length<7)r.push('');return r.map(x=>x??'')})}
+async function savePerms(){try{await api('savePerms',permRows());toast('บันทึกสิทธิ์แล้ว');load(true)}catch(e){toast('บันทึกไม่สำเร็จ: '+(e.message||e))}}
+async function resetPerms(){if(!confirm('คืนค่าสิทธิ์เมนูทั้งหมดเป็นค่าเริ่มต้น?'))return;await api('savePerms',(D.mods.Permissions||[]).filter(r=>String(r.c[0]).startsWith('act:')).map(r=>r.c));toast('คืนค่าแล้ว');load(true)}
+async function setUser(row,i,val){const r=D.mods.Users.find(x=>x.row===row),c=[...r.c];c[i]=val;if(String(c[0]).toLowerCase()===D.me.email&&(i===3&&val==='ปิด'||i===2&&val!=='Admin')&&!confirm('นี่คือบัญชีของคุณเอง ถ้าเปลี่ยน คุณจะเข้า Dev Tool ไม่ได้อีก ยืนยันไหม?'))return render();await api('saveMod','Users',row,c);toast('อัปเดตผู้ใช้แล้ว');load(true)}
+async function saveCfg(){const S=D.mods.Settings||[];for(const [k] of _cfgF){const val=document.getElementById('cfg_'+k).value,r=S.find(x=>x.c[0]===k);if(r){if(String(r.c[1])!==val)await api('saveMod','Settings',r.row,[k,val,r.c[2]||''])}else if(val!=='')await api('saveMod','Settings',null,[k,val,''])}toast('บันทึกค่าระบบแล้ว');load(true)}
 
 /* ---------- โมดูลแบบตาราง ---------- */
 function modView(n){const m=MOD[n],rows=D.mods[n]||[];head(esc(m.t),m.d);
@@ -519,12 +573,12 @@ function taskForm(row){const t=row?D.tasks.find(x=>x.row===row):{date:today(),te
  <label class="w">Note / ลิงก์ / Checklist (ขึ้นบรรทัดใหม่ด้วย - )<textarea id="tN">${esc(t.note)}</textarea></label></div>
  ${row?`<h3 style="margin:18px 0 8px">ความคิดเห็น &amp; ไทม์ไลน์</h3><div class="list">${comments.map(c=>`<div class="it"><div class="m">${c.c[4]==='ใช่'?'🤝 ':''}<b>${esc(c.c[2])}</b> ${esc(c.c[3])}<small>${fmtD(c.c[0])}</small></div></div>`).join('')||'<div class="sub">ยังไม่มีความคิดเห็น</div>'}</div>
  <div class="bar2" style="margin-top:8px"><input id="tC" placeholder="พิมพ์ความคิดเห็น @ชื่อ…" style="flex:1"><label class="row" style="display:flex">${isMgr()?'<input type="checkbox" id="tH" style="width:auto"> หัวหน้าช่วยแล้ว':''}</label><button class="btn s" onclick="addComment(${row})">ส่ง</button></div>`:''}`,
- `${row?`<button class="btn d" onclick="delTask(${row})">ลบ</button><button class="btn" onclick="dupTask(${row})">ทำซ้ำ</button>`:''}<button class="btn" onclick="saveTpl()">บันทึกเป็นแม่แบบ</button><span style="flex:1"></span><button class="btn" onclick="dlg.close()">ยกเลิก</button><button class="btn p" onclick="submitTask(${row||'null'})">บันทึก</button>`);
+ `${row&&canA('deleteTask')?`<button class="btn d" onclick="delTask(${row})">ลบ</button><button class="btn" onclick="dupTask(${row})">ทำซ้ำ</button>`:''}<button class="btn" onclick="saveTpl()">บันทึกเป็นแม่แบบ</button><span style="flex:1"></span><button class="btn" onclick="dlg.close()">ยกเลิก</button><button class="btn p" onclick="submitTask(${row||'null'})">บันทึก</button>`);
  setTimeout(()=>tD.focus(),50)}
 function formTask(){return{detail:tD.value.trim(),team:tT.value,type:tY.value,owner:tO.value,priority:tP.value,date:tA.value,due:tG.value,status:tS.value,note:tN.value}}
 function useTpl(i){const x=JSON.parse(LS.get('tc-tpl','[]'))[i];tD.value=x.detail;tT.value=x.team;tT.onchange();tY.value=x.type;tP.value=x.priority;tN.value=x.note||''}
 function saveTpl(){const x=formTask();if(!x.detail)return toast('ใส่รายละเอียดก่อน');const a=JSON.parse(LS.get('tc-tpl','[]'));a.push(x);LS.set('tc-tpl',JSON.stringify(a.slice(-8)));toast('บันทึกแม่แบบแล้ว')}
-async function submitTask(row){const x=formTask();if(!x.detail)return toast('กรุณาใส่รายละเอียดงาน');const rep=+tR.value;
+async function submitTask(row){const x=formTask();if(row){const o=D.tasks.find(t=>t.row===row);if(o&&o.owner!==myNick()&&!canA('editOthers'))return toast('ไม่มีสิทธิ์แก้งานของคนอื่น')}if(!x.detail)return toast('กรุณาใส่รายละเอียดงาน');const rep=+tR.value;
  const old=row?D.tasks.find(t=>t.row===row):null;if(old){x.row=row;x.check=old.detail;x.done=x.status==='เสร็จ'?old.done:''}dlg.close();
  await saveTask(x,row?'บันทึกแล้ว':'เพิ่มงานแล้ว');
  if(rep&&x.due){for(let i=1;i<=(rep===1?5:rep===7?4:3);i++){const d=dd(x.due);d.setDate(d.getDate()+rep*i);await api('saveTask',{...x,row:null,check:null,status:'ยังไม่เริ่ม',due:d.toISOString().slice(0,10)})}toast('สร้างงานประจำล่วงหน้าแล้ว');load(true)}}
