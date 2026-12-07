@@ -62,7 +62,7 @@ for(let i=0;i<schR.length;i++){const r=schR[i];if(!r[0])continue;const row=i+3,n
    if(rc==='เจ้าของงาน'){for(const p of active){if(!p.email)continue;const mine=open.filter(t=>t.owner===p.nick);if(!mine.length&&kind==='เตือนงานเลยกำหนด')continue;
      const ml=late.filter(t=>t.owner===p.nick);const b=(kind==='เตือนงานเลยกำหนด'?'':body+'\n\n')+`งานของ ${p.nick}: ค้าง ${mine.length}${ml.length?' · เลยกำหนด '+ml.length:''}\n`+mine.slice(0,20).map(t=>`• ${t.detail}${t.due?' (ครบ '+t.due+')':''}${t.due&&t.due<today?' ⚠️':''}`).join('\n');
      sent+=await mail([p.email],title,b)}}
-   else{const to=rc==='ทั้งทีม'?active.map(p=>p.email):rc==='Manager + Admin'?mgrEmails:rc.replace(/^รายคน:\s*/,'').split(/\s*,\s*/).map(em);sent+=await mail([...new Set(to.filter(Boolean))],title,body)}}
+   else{const to=rc==='ทั้งทีม'?active.map(p=>p.email):rc==='Manager + Admin'?mgrEmails:rc.replace(/^รายคน:\s*/,'').split(/\s*,\s*/).map(n=>n.includes('@')?n:em(n));sent+=await mail([...new Set(to.filter(Boolean))],title,body)}}
   if(/Discord/.test(ch))await discord(`**${title}**\n${body}`);
   upd.push({range:`'Schedules'!I${row}:J${row}`,values:[['',qs]]});console.log('ส่งแล้ว',r[0])}
  catch(e){console.log('ส่งไม่สำเร็จ',r[0],e.message);upd.push({range:`'Schedules'!K${row}`,values:[['ส่งไม่สำเร็จ '+stamp+': '+String(e.message).slice(0,150)]]})}}
