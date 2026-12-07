@@ -87,7 +87,8 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}
 @media(max-width:900px){.app{grid-template-columns:1fr}aside{display:none}aside.open{display:block;position:fixed;inset:0 30% 0 0;z-index:8;height:100vh}.mb{display:inline-flex}.c3,.c4,.c5,.c6,.c7,.c8{grid-column:span 12}.form{grid-template-columns:1fr}}
 @media print{aside,.ctl,.aur,.bar2,.btn{display:none!important}.app{display:block}body{background:#fff;color:#000}.t{box-shadow:none;border-color:#ccc;background:#fff}}
 @media(prefers-reduced-motion:reduce){.aur i{animation:none}}
-</style></head><body>
+body.pre .app{grid-template-columns:1fr}body.pre aside,body.pre .mb{display:none}body.pre main{margin:0 auto}body.pre .top{justify-content:center;text-align:center}body.pre .top .ctl{margin-left:0}
+</style></head><body class="pre">
 <script src="https://accounts.google.com/gsi/client" async></script>
 <div class="aur"><i></i><i></i></div>
 <div class="app">
@@ -255,7 +256,7 @@ function toggleMode(){LS.set('tc-mode',document.documentElement.dataset.mode==='
 
 /* ---------- โหลด / รีเฟรช ---------- */
 async function load(quiet){
- try{const d=await api('getAll');D=d;setLive(true);render();}catch(e){setLive(false);if(!quiet)toast('โหลดข้อมูลไม่สำเร็จ: '+(e.message||e))}
+ try{const d=await api('getAll');D=d;document.body.classList.remove('pre');setLive(true);render();}catch(e){setLive(false);if(!quiet)toast('โหลดข้อมูลไม่สำเร็จ: '+(e.message||e))}
 }
 function setLive(on){live.classList.toggle('off',!on);live.querySelector('span').textContent=on?'อัปเดตสด':'ออฟไลน์'}
 setInterval(()=>{if(D&&TOKEN&&!document.hidden&&!dlg.open)load(true)},60000);
