@@ -91,6 +91,7 @@ body.pre .app{grid-template-columns:1fr}body.pre aside,body.pre .mb{display:none
 aside button.addtop{justify-content:center;color:#fff;font-weight:600;background:linear-gradient(135deg,var(--a1),var(--a3));box-shadow:0 8px 22px -10px var(--a1);margin:0 0 6px}aside button.addtop:hover{color:#fff;filter:brightness(1.1)}aside .kbd{margin-left:6px;font-size:11px;padding:0 6px;border-radius:6px;background:rgba(255,255,255,.22)}
 .sw{position:relative;display:inline-block;width:40px;height:22px;cursor:pointer}.sw input{opacity:0;width:0;height:0;position:absolute}.sw i{position:absolute;inset:0;border-radius:22px;background:rgba(128,128,128,.35);transition:.2s}.sw i:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s}.sw input:checked+i{background:linear-gradient(135deg,var(--a1),var(--a3))}.sw input:checked+i:before{transform:translateX(18px)}
 aside{overflow-x:hidden;overflow-y:auto;scrollbar-width:none}aside::-webkit-scrollbar{display:none}aside button{padding:5px 10px;font-size:13px;white-space:nowrap;min-width:0}aside button span{overflow:hidden;text-overflow:ellipsis}
+.hlp{position:relative;display:grid;gap:4px;padding:10px 38px 10px 14px;margin:0 0 14px;border:1px solid var(--line);border-left:3px solid var(--a1);border-radius:12px;background:var(--gl);font-size:13px;color:var(--sub)}.hlp b{color:var(--tx);margin-right:6px}.hlp button{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--sub);font-size:18px;cursor:pointer}
 </style></head><body class="pre">
 <script src="https://accounts.google.com/gsi/client" async></script>
 <div class="aur"><i></i><i></i></div>
@@ -259,7 +260,7 @@ function drawSide(){
  const bad={board:D.tasks.filter(late).length,'m:Incidents':(D.mods.Incidents||[]).filter(r=>r.c[5]!=='ปิดแล้ว').length,mine:D.tasks.filter(t=>t.owner===myNick()&&late(t)).length};
  side.innerHTML=`<div class="brand"><div class="logo">TC</div><div>Team Command<div class="sub">${esc(D.me.nick||D.me.email||'')} · ${D.me.role}</div></div></div><button class="addtop" onclick="taskForm()">${svg('plus')}<span>เพิ่มงาน</span><span class="kbd">N</span></button>`+
  NAV.map(([g,a])=>[g,a.filter(x=>can(x[0]))]).filter(([g,a])=>a.length).map(([g,a])=>`<div class="grp">${g}</div>`+a.map(x=>{const k=x[0],m=k.startsWith('m:')?MOD[k.slice(2)]:null;
-  return `<button class="${V===k?'on':''}" onclick="go('${k}')">${svg(m?m.i:x[1])}<span>${m?m.t:x[2]}</span>${bad[k]?`<span class="bd">${bad[k]}</span>`:''}</button>`}).join('')).join('');
+  return `<button class="${V===k?'on':''}" title="${HELP[k]?HELP[k][0]+' → '+HELP[k][1]:''}" onclick="go('${k}')">${svg(m?m.i:x[1])}<span>${m?m.t:x[2]}</span>${bad[k]?`<span class="bd">${bad[k]}</span>`:''}</button>`}).join('')).join('');
 }
 function go(k){if(D&&!can(k)){toast('ไม่มีสิทธิ์เข้าเมนูนี้');return}V=k;ST.tab='';side.classList.remove('open');render();scrollTo(0,0);LS.set('tc-view',k)}
 
@@ -278,7 +279,33 @@ function setLive(on){live.classList.toggle('off',!on);live.querySelector('span')
 setInterval(()=>{if(D&&TOKEN&&!document.hidden&&!dlg.open)load(true)},60000);
 
 function head(t,s){ttl.innerHTML=t;stl.textContent=s||''}
-function render(){if(!D)return;if(!can(V))V='dash';drawSide();const f=VIEWS[V]||(V.startsWith('m:')?()=>modView(V.slice(2)):VIEWS.dash);v.innerHTML='';f()}
+const HELP={
+dash:['ภาพรวมทีมในหน้าเดียว: งานค้าง งานเลยกำหนด KPI เดือนนี้ ประกาศปักหมุด','หัวหน้าเห็นสถานะทีมใน 10 วินาที ไม่ต้องไล่ถามทีละคน'],
+mine:['รวมงานที่ฉันรับผิดชอบ เรียงตามกำหนดส่งและความด่วน','รู้ว่าวันนี้ต้องทำอะไรก่อน ไม่มีงานตกหล่น'],
+board:['บอร์ดงานทั้งทีม แบบ Kanban / ตาราง / แยกรายคน / ประชุมเช้า ลากย้ายสถานะได้','ตามงานได้ทั่วทั้งทีม เห็นคอขวดและงานที่ติดอยู่ทันที'],
+cal:['ปฏิทินและ Timeline กำหนดส่งของทุกงาน','วางแผนล่วงหน้า เห็นช่วงที่งานกระจุกตัว'],
+team:['โปรไฟล์สมาชิก ภาระงาน และผลงานรายคน','รู้จักจุดแข็งและภาระของแต่ละคน มอบงานได้เหมาะสม'],
+'m:Incidents':['บันทึกเคสด่วน / Escalation พร้อมระดับความรุนแรงและผู้รับผิดชอบ แจ้ง Discord อัตโนมัติ','เคสใหญ่ไม่หลุด มีหลักฐานว่าทีมรับมือเร็วแค่ไหน'],
+'m:Handover':['ส่งต่องานค้างระหว่างกะ ใครรับต่อ ต้องทำอะไรต่อ','งานไม่ขาดตอนตอนเปลี่ยนกะ ลดการถามซ้ำ'],
+'m:VIP':['รายชื่อผู้เล่น VIP และเคสพิเศษที่ต้องดูแลเป็นพิเศษ','ดูแลลูกค้าสำคัญได้ต่อเนื่อง ทุกคนเห็นประวัติเดียวกัน'],
+report:['รายงาน KPI รายเดือน เทียบเป้า พิมพ์/Export ได้','มีตัวเลขยืนยันผลงานทีมไปคุยกับหัวหน้า'],
+'m:OKR':['เป้าหมายรายไตรมาส และความคืบหน้าเทียบเป้า','ทีมเห็นเป้าเดียวกัน วัดผลเป็นตัวเลขได้'],
+care:['Check-in ความรู้สึกรายสัปดาห์ และบันทึกคุย 1:1 พร้อมสัญญาณหมดไฟ','เห็นปัญหาคนก่อนสาย ทีมรู้สึกว่าได้รับการดูแล'],
+'m:Announce':['ประกาศข่าวในทีม ปักหมุดเรื่องสำคัญ','ข่าวสารถึงทุกคนในที่เดียว ไม่จมในแชท'],
+'m:Kudos':['ส่งคำชมให้เพื่อนร่วมทีม','สร้างกำลังใจ และเป็นหลักฐานผลงานดีของแต่ละคน'],
+'m:Skills':['ตารางทักษะและการอบรมของแต่ละคน','รู้ว่าใครทำอะไรได้ วางแผนพัฒนาคนและหาคนแทนได้'],
+load:['ภาระงานรายคนเทียบชั่วโมงที่มี แนะนำคนที่ว่างที่สุดตอนมอบงาน','กระจายงานยุติธรรม ไม่มีใครรับเกิน'],
+mp:['คำนวณจำนวนคนที่ต้องใช้จากปริมาณงานและเวลาต่องาน','มีตัวเลขยืนยันว่าคนไม่พอ ใช้ขอเพิ่มคนได้'],
+roster:['ตารางกะงานและวันลา ยื่นและอนุมัติลาในระบบ','รู้ล่วงหน้าว่าวันไหนคนขาด วางแผนกะได้'],
+'m:Content':['แผนโพสต์และกิจกรรม Community ตามช่องทาง','เห็นปฏิทินคอนเทนต์ทั้งเดือน ไม่ชนกัน ไม่ขาดช่วง'],
+'m:KB':['คลังคำตอบสำเร็จรูปและคู่มือการทำงาน','ตอบลูกค้าเร็วและตรงกัน คนใหม่เรียนรู้ได้เอง'],
+'m:Feedback':['รวม Feedback และ Bug จากผู้เล่น ติดตามสถานะการแก้','ส่งต่อทีมเกมเป็นระบบ เห็นปัญหาที่ซ้ำบ่อย'],
+ai:['วิเคราะห์ข้อมูลทีมอัตโนมัติ สรุปจุดเสี่ยงและข้อแนะนำ','ได้ insight เร็วโดยไม่ต้องนั่งดูตัวเลขเอง'],
+log:['ประวัติว่าใครแก้อะไร เมื่อไร','ตรวจสอบย้อนหลังได้ โปร่งใส'],
+set:['ตั้งค่าส่วนตัว ธีมสี โหมดกลางวัน/กลางคืน','ใช้งานสบายตาตามที่ชอบ'],
+dev:['Admin เปิด/ปิดเมนู ให้/ถอดสิทธิ์ ตั้งค่าระบบ ตรวจสุขภาพระบบ','ควบคุมระบบเองได้ ไม่ต้องแก้โค้ด']};
+function helpBar(){const h=HELP[V];if(!h||localStorage.getItem('tc-nohelp'))return;const d=document.createElement('div');d.className='hlp';d.innerHTML=`<div><b>ทำอะไร</b> ${h[0]}</div><div><b>ได้อะไร</b> ${h[1]}</div><button onclick="localStorage.setItem('tc-nohelp',1);this.parentNode.remove()" title="ซ่อนคำอธิบาย">×</button>`;v.prepend(d)}
+function render(){if(!D)return;if(!can(V))V='dash';drawSide();const f=VIEWS[V]||(V.startsWith('m:')?()=>modView(V.slice(2)):VIEWS.dash);v.innerHTML='';f();helpBar()}
 
 /* ---------- ตัวกรอง ---------- */
 function filters(opts){
