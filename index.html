@@ -116,12 +116,14 @@ aside{overflow-x:hidden;overflow-y:auto;scrollbar-width:none}aside::-webkit-scro
 <div id="tst"></div>
 <script>
 /* ===== Backend: Google Sheets API ตรงจากเบราว์เซอร์ (ไม่ใช้ Apps Script) ===== */
-const CFG={clientId:'730724941237-bckstjba2u8lgncckjejuopme8c959vu.apps.googleusercontent.com',sheetId:'1tnVRdBpljvghiGTUfnCkf_ufjOCiNDv9qNy08NJwivI',
+const CFG={clientId:'730724941237-bckstjba2u8lgncckjejuopme8c959vu.apps.googleusercontent.com',sheetId:'1tnVRdBpljvghiGTUfnCkf_ufjOCiNDv9qNy08NJwivI',files:{people:'1FAHI2iRnEmFo_hqjKFphRXPnRV_BBJ0pob1ak-WhrdE',sys:'1oA3Abc294S87Aa8YNcR4jtg3IUnnYvnf0pgKfthpyMQ'},
  scope:'https://www.googleapis.com/auth/spreadsheets openid email'};
 const MODS=[["Holidays", ["วันที่", "ชื่อวันหยุด", "ประเภท", "ที่มา", "Note"]], ["AI_Plans", ["วันที่", "ผู้วิเคราะห์", "ช่วงข้อมูล", "ผลวิเคราะห์ (JSON)", "Note"]], ["Comments", ["วันที่", "รหัสงาน", "ผู้เขียน", "ข้อความ", "หัวหน้าช่วย", "Note"]], ["CheckIn", ["วันที่", "ชื่อ", "พลังงาน (1-5)", "ภาระงาน (1-5)", "สัปดาห์นี้ทำอะไร", "ติดปัญหา", "ต้องการให้ช่วย", "Note"]], ["OneOnOne", ["วันที่", "ชื่อ", "หัวข้อที่คุย", "สิ่งที่ตกลง", "ติดตามวันที่", "สถานะ", "Note"]], ["Shifts", ["วันที่", "ชื่อ", "กะ", "Note"]], ["Leave", ["วันที่เริ่ม", "วันที่สิ้นสุด", "ชื่อ", "ประเภท", "เหตุผล", "สถานะ", "Note"]], ["Handover", ["วันที่", "จากกะ", "ผู้ส่ง", "ผู้รับ", "เคสค้าง", "เรื่องต้องระวัง", "รับทราบ", "Note"]], ["Incidents", ["วันที่", "หัวข้อ", "ระดับ", "รายละเอียด", "ผู้รับผิดชอบ", "สถานะ", "ปิดเมื่อ", "สรุปหลังปิด", "Note"]], ["Announce", ["วันที่", "หัวข้อ", "ข้อความ", "ปักหมุด", "ผู้ประกาศ", "อ่านแล้ว", "Note"]], ["KB", ["หมวด", "หัวข้อ", "คำตอบ", "ใช้ไปแล้ว (ครั้ง)", "อัปเดตล่าสุด", "Note"]], ["Feedback", ["วันที่", "ประเภท", "หัวข้อ", "รายละเอียด", "จำนวนผู้เล่น", "สถานะ", "ผู้แจ้ง", "Note"]], ["Content", ["วันที่โพสต์", "ช่องทาง", "หัวข้อ", "สถานะ", "ผู้รับผิดชอบ", "Engagement", "Note"]], ["VIP", ["ชื่อผู้เล่น / ID", "ระดับ", "เรื่อง", "ผู้ดูแล", "ติดตามวันที่", "สถานะ", "Note"]], ["OKR", ["ไตรมาส", "เป้าหมาย", "ตัวชี้วัด", "เป้า", "ทำได้", "เจ้าของ", "Note"]], ["Kudos", ["วันที่", "จาก", "ถึง", "ข้อความ", "Note"]], ["Skills", ["ชื่อ", "ทักษะ", "ระดับ (1-5)", "สอนคนอื่นได้", "Note"]], ["Workload", ["ประเภทงาน", "นาทีต่อชิ้น", "จำนวนต่อเดือน", "Note"]], ["Users", ["อีเมล", "ชื่อเล่น", "สิทธิ์ (Manager/Admin/Staff)", "สถานะ (Active/ปิด)", "เข้าล่าสุด", "Note"]], ["Settings", ["คีย์", "ค่า", "Note"]], ["Permissions", ["คีย์", "ชนิด (menu/action)", "เปิดใช้", "Manager", "Admin", "Staff", "Note"]], ["Log", ["เวลา", "ผู้ใช้", "การกระทำ", "ชีท", "แถว", "รายละเอียด", "Note"]], ["Courses", ["รหัส", "ชื่อคอร์ส", "แหล่ง", "ลิงก์", "หมวด", "ภาษา", "ระดับ", "ฟรีแบบไหน", "สถานะ", "ตรวจลิงก์ล่าสุด", "Note"]], ["Training_Plans", ["วันที่เสนอ", "ชื่อ", "รหัสคอร์ส", "ชื่อคอร์ส", "ลิงก์", "ทักษะที่พัฒนา", "เหตุผล (AI)", "สถานะ", "กำหนดเสร็จ", "ความคืบหน้า (%)", "ผู้อนุมัติ", "ใบประกาศ", "Note"]]];
 const TCOLS=['date','team','type','detail','owner','priority','due','status','done','late','id','note'];const newId=()=>'T'+new Date(Date.now()+7*36e5).toISOString().slice(2,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
 let TOKEN=null,EMAIL='',_tc=null,TEXP=0;
-const SAPI='https://sheets.googleapis.com/v4/spreadsheets/'+CFG.sheetId;
+const FMAP={Skills:'people',Courses:'people',Training_Plans:'people',AI_Plans:'people',Users:'sys',Settings:'sys',Permissions:'sys',Log:'sys','Change Log':'sys'};
+const SA=f=>'https://sheets.googleapis.com/v4/spreadsheets/'+(f?CFG.files[f]:CFG.sheetId);const SAPI=SA();
+const fOf=rg=>FMAP[(String(rg).match(/^'([^']+)'/)||[])[1]]||'';
 function login(prompt){return new Promise((ok,no)=>{_tc=_tc||google.accounts.oauth2.initTokenClient({client_id:CFG.clientId,scope:CFG.scope,callback:()=>{}});
  _tc.callback=r=>{if(r.error)return no(r);TOKEN=r.access_token;TEXP=Date.now()+(r.expires_in-120)*1000;saveTok();ok()};_tc.error_callback=no;_tc.requestAccessToken({prompt:prompt||'',login_hint:EMAIL||undefined})})}
 function saveTok(){LS.set('tc-tok',JSON.stringify({t:TOKEN,x:TEXP,e:EMAIL}))}
@@ -131,12 +133,15 @@ async function gf(url,opt={},retry=true){if(!TOKEN||Date.now()>TEXP)await renew(
  if(r.status===401&&retry){TOKEN=null;return gf(url,opt,false)}const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);return j}
 const serT=v=>{if(typeof v!=='number')return v??'';const d=new Date(Date.UTC(1899,11,30)+Math.round(v*864e5));return d.toISOString().slice(0,16).replace('T',' ')};const ser=v=>{if(typeof v!=='number')return v??'';const d=new Date(Date.UTC(1899,11,30)+Math.round(v*864e5));return d.toISOString().slice(0,10)};
 const isoDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
-async function batchGet(ranges){const q=ranges.map(r=>'ranges='+encodeURIComponent(r)).join('&');
- return (await gf(SAPI+'/values:batchGet?'+q+'&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER')).valueRanges.map(x=>x.values||[])}
-async function putVals(data){return gf(SAPI+'/values:batchUpdate',{method:'POST',body:JSON.stringify({valueInputOption:'USER_ENTERED',data})})}
+async function batchGet(ranges){const out=new Array(ranges.length),g={};ranges.forEach((r,i)=>{(g[fOf(r)]=g[fOf(r)]||[]).push(i)});
+ await Promise.all(Object.entries(g).map(async([f,ix])=>{const q=ix.map(i=>'ranges='+encodeURIComponent(ranges[i])).join('&');
+  const vr=(await gf(SA(f)+'/values:batchGet?'+q+'&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER')).valueRanges;ix.forEach((i,k)=>out[i]=vr[k].values||[])}));return out}
+async function putVals(data){const g={};data.forEach(d=>{(g[fOf(d.range)]=g[fOf(d.range)]||[]).push(d)});
+ return Promise.all(Object.entries(g).map(([f,d])=>gf(SA(f)+'/values:batchUpdate',{method:'POST',body:JSON.stringify({valueInputOption:'USER_ENTERED',data:d})})))}
 const dateCols=n=>n==='Log'?[]:(MOD[n]?MOD[n].f.map((f,i)=>f[1]==='d'?i:-1).filter(i=>i>=0):[]);
-async function ensureSheets(){const meta=await gf(SAPI+'?fields=sheets.properties.title');const have=meta.sheets.map(s=>s.properties.title);
- const miss=MODS.filter(([n])=>!have.includes(n));if(!miss.length)return;
+async function ensureSheets(){for(const f of ['','people','sys'])await ensureIn(f)}
+async function ensureIn(F){const SAPI=SA(F);const meta=await gf(SAPI+'?fields=sheets.properties.title');const have=meta.sheets.map(s=>s.properties.title);
+ const miss=MODS.filter(([n])=>(FMAP[n]||'')===F&&!have.includes(n));if(!miss.length)return;
  await gf(SAPI+':batchUpdate',{method:'POST',body:JSON.stringify({requests:miss.map(([n,h])=>({addSheet:{properties:{title:n,gridProperties:{rowCount:500,columnCount:h.length,frozenRowCount:2},tabColorStyle:{rgbColor:{red:.118,green:.118,blue:.118}}}}}))})});
  await putVals(miss.map(([n,h])=>({range:`'${n}'!A1`,values:[[n],h]})));
  const m2=await gf(SAPI+'?fields=sheets.properties');const ps=m2.sheets.map(s=>s.properties);const tid=(ps.find(p=>p.title==='Tasks')||{}).sheetId;const sh=ps.filter(p=>miss.some(([n])=>n===p.title));
@@ -168,7 +173,7 @@ const BE={
    out.mods[n]=R[5+k].map((r,i)=>({row:i+3,c:[...Array(w)].map((_,j)=>dc.includes(j)?ser(r[j]):(r[j]??''))})).filter(o=>o.c.some(x=>x!==''))});
   if(me.role==='Staff'&&out.mods.OneOnOne)out.mods.OneOnOne=out.mods.OneOnOne.filter(r=>r.c[1]===me.nick);
   return out},
- async log(a,s,r,d){try{await gf(SAPI+"/values/'Log'!A3:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS",{method:'POST',body:JSON.stringify({values:[[new Date().toLocaleString('sv-SE',{timeZone:'Asia/Bangkok'}),EMAIL,a,s,r,String(d).slice(0,400),'']]})})}catch(e){}},
+ async log(a,s,r,d){try{await gf(SA('sys')+"/values/'Log'!A3:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS",{method:'POST',body:JSON.stringify({values:[[new Date().toLocaleString('sv-SE',{timeZone:'Asia/Bangkok'}),EMAIL,a,s,r,String(d).slice(0,400),'']]})})}catch(e){}},
  async saveTask(o){let row=o.row;const [cur]=await batchGet(["'Tasks'!D3:E"]);
   if(row){if(o.check!=null&&String((cur[row-3]||[])[0]??'')!==o.check)throw new Error('งานนี้ถูกแก้หรือย้ายโดยคนอื่น กรุณารีเฟรช')}
   else{row=cur.length+3;for(let i=0;i<cur.length;i++)if(!cur[i][0]&&!cur[i][1]){row=i+3;break}}
@@ -186,11 +191,11 @@ const BE={
   const isNew=!row;if(!row){const [c]=await batchGet([`'${n}'!A3:A`]);row=c.length+3;}
   await putVals([{range:`'${n}'!A${row}`,values:[v.map(x=>x==null?'':String(x))]}]);BE.log(isNew?'เพิ่ม':'บันทึก',n,row,v.join(' | '));
   if(n==='Incidents'&&isNew)notifyDiscord('🚨 เรื่องด่วนใหม่: '+v[1]+' ('+v[2]+') ผู้รับผิดชอบ '+v[4]);return row},
- async deleteMod(n,row){const meta=await gf(SAPI+'?fields=sheets.properties');const id=meta.sheets.find(s=>s.properties.title===n).properties.sheetId;
+ async deleteMod(n,row){const SAPI=SA(FMAP[n]);const meta=await gf(SAPI+'?fields=sheets.properties');const id=meta.sheets.find(s=>s.properties.title===n).properties.sheetId;
   const [r]=await batchGet([`'${n}'!A${row}:Z${row}`]);await BE.log('ลบ',n,row,(r[0]||[]).join(' | '));
   await gf(SAPI+':batchUpdate',{method:'POST',body:JSON.stringify({requests:[{deleteDimension:{range:{sheetId:id,dimension:'ROWS',startIndex:row-1,endIndex:row}}}]})});return true},
  async savePerms(rows){if(D.me.role!=='Admin')throw new Error('เฉพาะ Admin');
-  await gf(SAPI+'/values:batchClear',{method:'POST',body:JSON.stringify({ranges:["'Permissions'!A3:G"]})});
+  await gf(SA('sys')+'/values:batchClear',{method:'POST',body:JSON.stringify({ranges:["'Permissions'!A3:G"]})});
   await putVals([{range:"'Permissions'!A3",values:rows}]);BE.log('แก้สิทธิ์','Permissions','',rows.length+' แถว');return true},
  async getLog(){if(D.me.role==='Staff')return[];const [r]=await batchGet(["'Log'!A3:G"]);return r.map((c,i)=>({row:i+3,c})).slice(-300).reverse()},
  async sendTestNotify(){await notifyDiscord('ทดสอบการแจ้งเตือนจาก Team Command Center');return true}};
