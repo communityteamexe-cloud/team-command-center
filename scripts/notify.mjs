@@ -79,7 +79,7 @@ for(let i=0;i<schR.length;i++){const r=schR[i];if(!r[0])continue;const row=i+3,n
   const body=kind==='ข้อความกำหนดเอง'?(extra||'(ไม่มีข้อความ)'):kind==='เตือนงานเลยกำหนด'?(late.length?late.slice(0,40).map(t=>`• ${t.detail} — ${t.owner||'ไม่ระบุ'} (ครบ ${t.due})`).join('\n'):'ไม่มีงานเลยกำหนด 👍'):[aiText,plain(st)].filter(Boolean).join('\n\n');
   const base={icon,name:r[0],kind,test:now};
   const H=o=>emailHTML({...base,...o});
-  const em=n=>(team.find(p=>p.nick===n)||{}).email;
+  const em=n=>/@/.test(n)?n:(team.find(p=>p.nick===n)||{}).email;
   if(/อีเมล/.test(ch)){
    if(rc==='เจ้าของงาน'){for(const p of active){if(!p.email)continue;const mine=open.filter(t=>t.owner===p.nick),ml=late.filter(t=>t.owner===p.nick);if(!mine.length&&kind==='เตือนงานเลยกำหนด')continue;
      const me=st.perPerson.find(x=>x.n===p.nick);const txt=`งานของ ${p.nick}: ค้าง ${mine.length}${ml.length?' · เลยกำหนด '+ml.length:''}\n`+mine.slice(0,20).map(t=>`• ${t.detail}${t.due?' (ครบ '+t.due+')':''}`).join('\n');
