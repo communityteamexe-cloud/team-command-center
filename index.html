@@ -121,6 +121,27 @@ aside{overflow-x:hidden;overflow-y:auto;scrollbar-width:none}aside::-webkit-scro
 /* ===== Backend: Google Sheets API ตรงจากเบราว์เซอร์ (ไม่ใช้ Apps Script) ===== */
 const CFG={clientId:'730724941237-bckstjba2u8lgncckjejuopme8c959vu.apps.googleusercontent.com',sheetId:'1tnVRdBpljvghiGTUfnCkf_ufjOCiNDv9qNy08NJwivI',files:{people:'1FAHI2iRnEmFo_hqjKFphRXPnRV_BBJ0pob1ak-WhrdE',sys:'1oA3Abc294S87Aa8YNcR4jtg3IUnnYvnf0pgKfthpyMQ'},
  scope:'https://www.googleapis.com/auth/spreadsheets openid email'};
+/* ---------- แอปมือถือ (PWA) · วิดเจ็ต Windows 11 · หน้าต่างลอยมุมจอ ---------- */
+let PIPW=null,_bip=null;
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();_bip=e;document.getElementById('instBtn').style.display=''});
+addEventListener('appinstalled',()=>{document.getElementById('instBtn').style.display='none';toast('ติดตั้งแอปแล้ว · Windows 11: กด Win + W → เพิ่มวิดเจ็ต TCC ได้')});
+async function pwaInstall(){if(!_bip)return;_bip.prompt();await _bip.userChoice;_bip=null;document.getElementById('instBtn').style.display='none'}
+if('documentPictureInPicture' in window)document.getElementById('pipBtn').style.display='';
+function sumData(){if(!D)return null;const op=D.tasks.filter(t=>t.status!=='เสร็จ'),lt=op.filter(late),me=op.filter(t=>t.owner===myNick());
+ return{open:String(op.length),late:String(lt.length),today:String(op.filter(t=>t.due===today()).length),mine:String(me.length),mineLate:String(me.filter(late).length),
+ lateList:lt.sort((a,b)=>lateDays(b)-lateDays(a)).slice(0,3).map(t=>({t:String(t.detail||t.type||'').slice(0,40)+' — เลย '+lateDays(t)+' วัน'+(t.owner?' · '+t.owner:'')})),
+ at:new Date().toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}}
+function sumPush(){const s=sumData();if(!s)return;try{navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({type:'widget-data',data:s})}catch(e){}if(PIPW)pipDraw()}
+async function pipOpen(){if(PIPW){PIPW.focus();return}try{PIPW=await documentPictureInPicture.requestWindow({width:320,height:250})}catch(e){toast('เปิดหน้าต่างลอยไม่ได้: '+e.message);return}
+ PIPW.document.head.innerHTML='<meta charset="utf-8"><title>TCC</title><style>body{margin:0;background:#05060a;color:#F2F3F7;font:14px/1.5 Anuphan,Tahoma,sans-serif;padding:12px}.k{color:#F26522;font-weight:700;font-size:12px;letter-spacing:.5px}.st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.st div{background:#151722;border-radius:10px;padding:8px 4px;text-align:center}.st b{display:block;font-size:26px;line-height:1.1}.st span{font-size:12px;color:#8B90A3}.li{font-size:12.5px;color:#ccc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s{font-size:11.5px;color:#8B90A3}button{background:#F26522;color:#111;border:0;border-radius:8px;font:inherit;font-weight:700;padding:5px 12px;cursor:pointer;margin-top:6px}</style>';
+ PIPW.addEventListener('pagehide',()=>{PIPW=null});pipDraw()}
+function pipDraw(){if(!PIPW)return;const s=sumData()||{open:'-',late:'-',today:'-',mine:'-',mineLate:'-',lateList:[],at:'-'},exp=!TOKEN||Date.now()>=TEXP;
+ PIPW.document.body.innerHTML=`<div class="k">TEAM COMMAND CENTER</div><div class="st"><div><b>${s.open}</b><span>งานค้าง</span></div><div><b style="color:#FF5C6C">${s.late}</b><span>เลยกำหนด</span></div><div><b style="color:#FFB547">${s.today}</b><span>ครบวันนี้</span></div></div>
+ <div>👤 งานของฉัน ${s.mine} · เลย ${s.mineLate}</div>${s.lateList.map(x=>`<div class="li">⏰ ${esc(x.t)}</div>`).join('')}
+ <div class="s">${exp?'⚠️ เข้าระบบหมดอายุ กดเปิดเต็มเพื่อต่ออายุ':'อัปเดต '+esc(s.at)+' · อัปเดตเองทุก 1 นาที'}</div><button id="pf">เปิดเต็ม</button>`;
+ PIPW.document.getElementById('pf').onclick=()=>{window.focus();if(exp)renew()}}
+
 const MODS=[["Holidays", ["วันที่", "ชื่อวันหยุด", "ประเภท", "ที่มา", "Note"]], ["AI_Plans", ["วันที่", "ผู้วิเคราะห์", "ช่วงข้อมูล", "ผลวิเคราะห์ (JSON)", "Note"]], ["Comments", ["วันที่", "รหัสงาน", "ผู้เขียน", "ข้อความ", "หัวหน้าช่วย", "Note"]], ["CheckIn", ["วันที่", "ชื่อ", "พลังงาน (1-5)", "ภาระงาน (1-5)", "สัปดาห์นี้ทำอะไร", "ติดปัญหา", "ต้องการให้ช่วย", "Note"]], ["OneOnOne", ["วันที่", "ชื่อ", "หัวข้อที่คุย", "สิ่งที่ตกลง", "ติดตามวันที่", "สถานะ", "Note"]], ["Shifts", ["วันที่", "ชื่อ", "กะ", "Note"]], ["Leave", ["วันที่เริ่ม", "วันที่สิ้นสุด", "ชื่อ", "ประเภท", "เหตุผล", "สถานะ", "Note"]], ["Handover", ["วันที่", "จากกะ", "ผู้ส่ง", "ผู้รับ", "เคสค้าง", "เรื่องต้องระวัง", "รับทราบ", "Note"]], ["Incidents", ["วันที่", "หัวข้อ", "ระดับ", "รายละเอียด", "ผู้รับผิดชอบ", "สถานะ", "ปิดเมื่อ", "สรุปหลังปิด", "Note"]], ["Announce", ["วันที่", "หัวข้อ", "ข้อความ", "ปักหมุด", "ผู้ประกาศ", "อ่านแล้ว", "Note"]], ["KB", ["หมวด", "หัวข้อ", "คำตอบ", "ใช้ไปแล้ว (ครั้ง)", "อัปเดตล่าสุด", "Note"]], ["Feedback", ["วันที่", "ประเภท", "หัวข้อ", "รายละเอียด", "จำนวนผู้เล่น", "สถานะ", "ผู้แจ้ง", "Note"]], ["Content", ["วันที่โพสต์", "ช่องทาง", "หัวข้อ", "สถานะ", "ผู้รับผิดชอบ", "Engagement", "Note"]], ["VIP", ["ชื่อผู้เล่น / ID", "ระดับ", "เรื่อง", "ผู้ดูแล", "ติดตามวันที่", "สถานะ", "Note"]], ["OKR", ["ไตรมาส", "เป้าหมาย", "ตัวชี้วัด", "เป้า", "ทำได้", "เจ้าของ", "Note"]], ["Kudos", ["วันที่", "จาก", "ถึง", "ข้อความ", "Note"]], ["Skills", ["ชื่อ", "ทักษะ", "ระดับ (1-5)", "สอนคนอื่นได้", "Note"]], ["Workload", ["ประเภทงาน", "นาทีต่อชิ้น", "จำนวนต่อเดือน", "Note"]], ["Users", ["อีเมล", "ชื่อเล่น", "สิทธิ์ (Manager/Admin/Staff)", "สถานะ (Active/ปิด)", "เข้าล่าสุด", "Note"]], ["Settings", ["คีย์", "ค่า", "Note"]], ["Permissions", ["คีย์", "ชนิด (menu/action)", "เปิดใช้", "Manager", "Admin", "Staff", "Note"]], ["Log", ["เวลา", "ผู้ใช้", "การกระทำ", "ชีท", "แถว", "รายละเอียด", "Note"]], ["Courses", ["รหัส", "ชื่อคอร์ส", "แหล่ง", "ลิงก์", "หมวด", "ภาษา", "ระดับ", "ฟรีแบบไหน", "สถานะ", "ตรวจลิงก์ล่าสุด", "Note"]], ["Schedules", ["ชื่อ", "ชนิด", "วัน", "เวลา", "ช่องทาง", "ผู้รับ", "เปิด", "ข้อความ", "ส่งทันที", "ส่งล่าสุด", "Note"]], ["Training_Plans", ["วันที่เสนอ", "ชื่อ", "รหัสคอร์ส", "ชื่อคอร์ส", "ลิงก์", "ทักษะที่พัฒนา", "เหตุผล (AI)", "สถานะ", "กำหนดเสร็จ", "ความคืบหน้า (%)", "ผู้อนุมัติ", "ใบประกาศ", "Note"]]];
 const TCOLS=['date','team','type','detail','owner','priority','due','status','done','late','id','note'];const newId=()=>'T'+new Date(Date.now()+7*36e5).toISOString().slice(2,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
 let TOKEN=null,EMAIL='',_tc=null,TEXP=0;
@@ -899,26 +920,5 @@ function schSave(row){const n=sN.value.trim();if(!n)return toast('ใส่ช�
 
 lg.onclick=async()=>{try{await login('select_account');head('กำลังโหลด…','');v.innerHTML='<div class="t">'+empty('กำลังโหลดข้อมูลจาก Google Sheets…')+'</div>';await load()}catch(e){lge.textContent='เข้าสู่ระบบไม่สำเร็จ: '+(e.message||e.error||e.type||'')}};
 
-
-/* ---------- แอปมือถือ (PWA) · วิดเจ็ต Windows 11 · หน้าต่างลอยมุมจอ ---------- */
-let PIPW=null,_bip=null;
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();_bip=e;document.getElementById('instBtn').style.display=''});
-addEventListener('appinstalled',()=>{document.getElementById('instBtn').style.display='none';toast('ติดตั้งแอปแล้ว · Windows 11: กด Win + W → เพิ่มวิดเจ็ต TCC ได้')});
-async function pwaInstall(){if(!_bip)return;_bip.prompt();await _bip.userChoice;_bip=null;document.getElementById('instBtn').style.display='none'}
-if('documentPictureInPicture' in window)document.getElementById('pipBtn').style.display='';
-function sumData(){if(!D)return null;const op=D.tasks.filter(t=>t.status!=='เสร็จ'),lt=op.filter(late),me=op.filter(t=>t.owner===myNick());
- return{open:String(op.length),late:String(lt.length),today:String(op.filter(t=>t.due===today()).length),mine:String(me.length),mineLate:String(me.filter(late).length),
- lateList:lt.sort((a,b)=>lateDays(b)-lateDays(a)).slice(0,3).map(t=>({t:String(t.detail||t.type||'').slice(0,40)+' — เลย '+lateDays(t)+' วัน'+(t.owner?' · '+t.owner:'')})),
- at:new Date().toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}}
-function sumPush(){const s=sumData();if(!s)return;try{navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({type:'widget-data',data:s})}catch(e){}if(PIPW)pipDraw()}
-async function pipOpen(){if(PIPW){PIPW.focus();return}try{PIPW=await documentPictureInPicture.requestWindow({width:320,height:250})}catch(e){toast('เปิดหน้าต่างลอยไม่ได้: '+e.message);return}
- PIPW.document.head.innerHTML='<meta charset="utf-8"><title>TCC</title><style>body{margin:0;background:#05060a;color:#F2F3F7;font:14px/1.5 Anuphan,Tahoma,sans-serif;padding:12px}.k{color:#F26522;font-weight:700;font-size:12px;letter-spacing:.5px}.st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.st div{background:#151722;border-radius:10px;padding:8px 4px;text-align:center}.st b{display:block;font-size:26px;line-height:1.1}.st span{font-size:12px;color:#8B90A3}.li{font-size:12.5px;color:#ccc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s{font-size:11.5px;color:#8B90A3}button{background:#F26522;color:#111;border:0;border-radius:8px;font:inherit;font-weight:700;padding:5px 12px;cursor:pointer;margin-top:6px}</style>';
- PIPW.addEventListener('pagehide',()=>{PIPW=null});pipDraw()}
-function pipDraw(){if(!PIPW)return;const s=sumData()||{open:'-',late:'-',today:'-',mine:'-',mineLate:'-',lateList:[],at:'-'},exp=!TOKEN||Date.now()>=TEXP;
- PIPW.document.body.innerHTML=`<div class="k">TEAM COMMAND CENTER</div><div class="st"><div><b>${s.open}</b><span>งานค้าง</span></div><div><b style="color:#FF5C6C">${s.late}</b><span>เลยกำหนด</span></div><div><b style="color:#FFB547">${s.today}</b><span>ครบวันนี้</span></div></div>
- <div>👤 งานของฉัน ${s.mine} · เลย ${s.mineLate}</div>${s.lateList.map(x=>`<div class="li">⏰ ${esc(x.t)}</div>`).join('')}
- <div class="s">${exp?'⚠️ เข้าระบบหมดอายุ กดเปิดเต็มเพื่อต่ออายุ':'อัปเดต '+esc(s.at)+' · อัปเดตเองทุก 1 นาที'}</div><button id="pf">เปิดเต็ม</button>`;
- PIPW.document.getElementById('pf').onclick=()=>{window.focus();if(exp)renew()}}
 </script>
 </body></html>
