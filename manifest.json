@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "Team Command Center",
+  "short_name": "TCC",
+  "description": "ติดตามงานทีม CS และ Community",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#05060a",
+  "theme_color": "#F26522",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "widgets": [
+    {
+      "name": "Team Command Center",
+      "short_name": "TCC",
+      "description": "งานค้าง เลยกำหนด ครบกำหนดวันนี้ และงานของฉัน",
+      "tag": "tcc-summary",
+      "ms_ac_template": "widget/template.json",
+      "data": "widget/data.json",
+      "type": "application/json",
+      "auth": false,
+      "update": 900,
+      "screenshots": [{"src": "widget/screenshot.png", "sizes": "600x400", "label": "สรุปงานทีม"}],
+      "icons": [{"src": "icons/icon-64.png", "sizes": "64x64"}]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.5",
+  "body": [
+    {"type": "TextBlock", "text": "TEAM COMMAND CENTER", "weight": "Bolder", "size": "Small", "color": "Accent"},
+    {"type": "ColumnSet", "spacing": "Small", "columns": [
+      {"type": "Column", "width": "stretch", "items": [
+        {"type": "TextBlock", "text": "${open}", "size": "ExtraLarge", "weight": "Bolder", "horizontalAlignment": "Center"},
+        {"type": "TextBlock", "text": "งานค้าง", "size": "Small", "isSubtle": true, "horizontalAlignment": "Center", "spacing": "None"}]},
+      {"type": "Column", "width": "stretch", "items": [
+        {"type": "TextBlock", "text": "${late}", "size": "ExtraLarge", "weight": "Bolder", "color": "Attention", "horizontalAlignment": "Center"},
+        {"type": "TextBlock", "text": "เลยกำหนด", "size": "Small", "isSubtle": true, "horizontalAlignment": "Center", "spacing": "None"}]},
+      {"type": "Column", "width": "stretch", "items": [
+        {"type": "TextBlock", "text": "${today}", "size": "ExtraLarge", "weight": "Bolder", "color": "Warning", "horizontalAlignment": "Center"},
+        {"type": "TextBlock", "text": "ครบวันนี้", "size": "Small", "isSubtle": true, "horizontalAlignment": "Center", "spacing": "None"}]}
+    ]},
+    {"type": "TextBlock", "text": "👤 งานของฉัน ${mine} · เลยกำหนด ${mineLate}", "size": "Small", "wrap": true},
+    {"type": "Container", "spacing": "Small", "items": [
+      {"type": "TextBlock", "$data": "${lateList}", "text": "⏰ ${t}", "size": "Small", "wrap": false, "spacing": "None"}]},
+    {"type": "TextBlock", "text": "อัปเดต ${at}", "size": "Small", "isSubtle": true, "spacing": "Small"}
+  ],
+  "actions": [{"type": "Action.Execute", "title": "เปิดระบบ", "verb": "open"}]
+}

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="th" data-mode="dark" data-accent="orange"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Team Command Center</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#F26522"><link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TCC">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--a1:#F26522;--a2:#FFB547;--a3:#7C5CFF;--g:#22C987;--r:#FF5C6C;--y:#E0A800;--bg:#05060a;--tx:#F2F3F7;--sub:#8B90A3;--line:rgba(255,255,255,.09);--gl:rgba(255,255,255,.045);--t1:rgba(255,255,255,.07);--t2:rgba(255,255,255,.02);--side:rgba(10,11,18,.55);--opt:#12141d;--tip:#151722;--aur:.7;color-scheme:dark}
@@ -103,6 +104,8 @@ aside{overflow-x:hidden;overflow-y:auto;scrollbar-width:none}aside::-webkit-scro
  <button class="pill mb" onclick="side.classList.toggle('open')">☰</button>
  <div><h1 id="ttl"></h1><p id="stl"></p></div>
  <div class="ctl">
+  <button class="pill" id="instBtn" style="display:none" onclick="pwaInstall()" title="ติดตั้งเป็นแอป">📲 ติดตั้งแอป</button>
+  <button class="pill" id="pipBtn" style="display:none" onclick="pipOpen()" title="หน้าต่างเล็กลอยมุมจอ อยู่บนสุดเสมอ">📌 ลอยมุมจอ</button>
   <button class="pill" onclick="openPal()" title="ค้นหา (Ctrl+K)">🔍 ค้นหา <span class="num">Ctrl K</span></button>
   <span class="pill live" id="live"><i></i><span>ออนไลน์</span></span>
   <span class="pill dots" id="dots"></span>
@@ -293,10 +296,10 @@ function toggleMode(){LS.set('tc-mode',document.documentElement.dataset.mode==='
 
 /* ---------- โหลด / รีเฟรช ---------- */
 async function load(quiet){
- try{const d=await api('getAll');D=d;document.body.classList.remove('pre');setLive(true);render();}catch(e){setLive(false);if(!quiet)toast('โหลดข้อมูลไม่สำเร็จ: '+(e.message||e))}
+ try{const d=await api('getAll');D=d;document.body.classList.remove('pre');setLive(true);render();sumPush();}catch(e){setLive(false);if(!quiet)toast('โหลดข้อมูลไม่สำเร็จ: '+(e.message||e))}
 }
 function setLive(on){live.classList.toggle('off',!on);live.querySelector('span').textContent=on?'อัปเดตสด':'ออฟไลน์'}
-setInterval(()=>{if(D&&TOKEN&&Date.now()<TEXP&&!document.hidden&&!dlg.open)load(true)},60000);
+setInterval(()=>{if(D&&TOKEN&&Date.now()<TEXP&&(!document.hidden||PIPW)&&!dlg.open)load(true);else if(PIPW)pipDraw()},60000);
 
 function head(t,s){ttl.innerHTML=t;stl.textContent=s||''}
 const HELP={
@@ -896,5 +899,26 @@ function schSave(row){const n=sN.value.trim();if(!n)return toast('ใส่ช�
 
 lg.onclick=async()=>{try{await login('select_account');head('กำลังโหลด…','');v.innerHTML='<div class="t">'+empty('กำลังโหลดข้อมูลจาก Google Sheets…')+'</div>';await load()}catch(e){lge.textContent='เข้าสู่ระบบไม่สำเร็จ: '+(e.message||e.error||e.type||'')}};
 
+
+/* ---------- แอปมือถือ (PWA) · วิดเจ็ต Windows 11 · หน้าต่างลอยมุมจอ ---------- */
+let PIPW=null,_bip=null;
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();_bip=e;document.getElementById('instBtn').style.display=''});
+addEventListener('appinstalled',()=>{document.getElementById('instBtn').style.display='none';toast('ติดตั้งแอปแล้ว · Windows 11: กด Win + W → เพิ่มวิดเจ็ต TCC ได้')});
+async function pwaInstall(){if(!_bip)return;_bip.prompt();await _bip.userChoice;_bip=null;document.getElementById('instBtn').style.display='none'}
+if('documentPictureInPicture' in window)document.getElementById('pipBtn').style.display='';
+function sumData(){if(!D)return null;const op=D.tasks.filter(t=>t.status!=='เสร็จ'),lt=op.filter(late),me=op.filter(t=>t.owner===myNick());
+ return{open:String(op.length),late:String(lt.length),today:String(op.filter(t=>t.due===today()).length),mine:String(me.length),mineLate:String(me.filter(late).length),
+ lateList:lt.sort((a,b)=>lateDays(b)-lateDays(a)).slice(0,3).map(t=>({t:String(t.detail||t.type||'').slice(0,40)+' — เลย '+lateDays(t)+' วัน'+(t.owner?' · '+t.owner:'')})),
+ at:new Date().toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}}
+function sumPush(){const s=sumData();if(!s)return;try{navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({type:'widget-data',data:s})}catch(e){}if(PIPW)pipDraw()}
+async function pipOpen(){if(PIPW){PIPW.focus();return}try{PIPW=await documentPictureInPicture.requestWindow({width:320,height:250})}catch(e){toast('เปิดหน้าต่างลอยไม่ได้: '+e.message);return}
+ PIPW.document.head.innerHTML='<meta charset="utf-8"><title>TCC</title><style>body{margin:0;background:#05060a;color:#F2F3F7;font:14px/1.5 Anuphan,Tahoma,sans-serif;padding:12px}.k{color:#F26522;font-weight:700;font-size:12px;letter-spacing:.5px}.st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.st div{background:#151722;border-radius:10px;padding:8px 4px;text-align:center}.st b{display:block;font-size:26px;line-height:1.1}.st span{font-size:12px;color:#8B90A3}.li{font-size:12.5px;color:#ccc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s{font-size:11.5px;color:#8B90A3}button{background:#F26522;color:#111;border:0;border-radius:8px;font:inherit;font-weight:700;padding:5px 12px;cursor:pointer;margin-top:6px}</style>';
+ PIPW.addEventListener('pagehide',()=>{PIPW=null});pipDraw()}
+function pipDraw(){if(!PIPW)return;const s=sumData()||{open:'-',late:'-',today:'-',mine:'-',mineLate:'-',lateList:[],at:'-'},exp=!TOKEN||Date.now()>=TEXP;
+ PIPW.document.body.innerHTML=`<div class="k">TEAM COMMAND CENTER</div><div class="st"><div><b>${s.open}</b><span>งานค้าง</span></div><div><b style="color:#FF5C6C">${s.late}</b><span>เลยกำหนด</span></div><div><b style="color:#FFB547">${s.today}</b><span>ครบวันนี้</span></div></div>
+ <div>👤 งานของฉัน ${s.mine} · เลย ${s.mineLate}</div>${s.lateList.map(x=>`<div class="li">⏰ ${esc(x.t)}</div>`).join('')}
+ <div class="s">${exp?'⚠️ เข้าระบบหมดอายุ กดเปิดเต็มเพื่อต่ออายุ':'อัปเดต '+esc(s.at)+' · อัปเดตเองทุก 1 นาที'}</div><button id="pf">เปิดเต็ม</button>`;
+ PIPW.document.getElementById('pf').onclick=()=>{window.focus();if(exp)renew()}}
 </script>
 </body></html>
