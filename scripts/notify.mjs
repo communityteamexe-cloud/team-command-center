@@ -38,7 +38,7 @@ async function ai(st,extra){if(!E.OPENAI_API_KEY)return plain(st);
  try{const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+E.OPENAI_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:S('cronModel')||'gpt-4o-mini',messages:[
   {role:'system',content:'คุณคือผู้ช่วยหัวหน้าทีม CS/Community เขียนรายงาน "'+st.kind+'" ภาษาไทย กระชับ อ่านบนมือถือง่าย ใช้ bullet ไม่เกิน 12 บรรทัด ใช้เฉพาะตัวเลขที่ให้ ห้ามเดา ชี้จุดเสี่ยงและสิ่งที่ควรทำต่อ 1-3 ข้อ ไม่ต้องทักทาย'+(extra?' คำสั่งเพิ่มเติม: '+extra:'')},
   {role:'user',content:JSON.stringify(st)}]})});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);return j.choices[0].message.content.trim()}
- catch(e){console.log('AI error',e.message);return plain(st)+'\n\n(⚠️ AI สรุปไม่ได้: '+String(e.message).slice(0,120)+' — ตรวจเครดิต/Key ใน GitHub Secrets)'}}
+ catch(e){console.log('AI error',e.message);return plain(st)}}
 const mailer=E.GMAIL_USER&&E.GMAIL_APP_PASSWORD?nodemailer.createTransport({service:'gmail',auth:{user:E.GMAIL_USER,pass:E.GMAIL_APP_PASSWORD}}):null;
 const escH=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
 async function mail(to,subject,body){if(!mailer||!to.length)return 0;
