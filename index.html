@@ -117,8 +117,8 @@ aside{overflow-x:hidden;overflow-y:auto;scrollbar-width:none}aside::-webkit-scro
 /* ===== Backend: Google Sheets API ตรงจากเบราว์เซอร์ (ไม่ใช้ Apps Script) ===== */
 const CFG={clientId:'730724941237-bckstjba2u8lgncckjejuopme8c959vu.apps.googleusercontent.com',sheetId:'1tnVRdBpljvghiGTUfnCkf_ufjOCiNDv9qNy08NJwivI',
  scope:'https://www.googleapis.com/auth/spreadsheets openid email'};
-const MODS=[["AI_Plans", ["วันที่", "ผู้วิเคราะห์", "ช่วงข้อมูล", "ผลวิเคราะห์ (JSON)", "Note"]], ["Comments", ["วันที่", "งาน (แถว)", "ผู้เขียน", "ข้อความ", "หัวหน้าช่วย", "Note"]], ["CheckIn", ["วันที่", "ชื่อ", "พลังงาน (1-5)", "ภาระงาน (1-5)", "สัปดาห์นี้ทำอะไร", "ติดปัญหา", "ต้องการให้ช่วย", "Note"]], ["OneOnOne", ["วันที่", "ชื่อ", "หัวข้อที่คุย", "สิ่งที่ตกลง", "ติดตามวันที่", "สถานะ", "Note"]], ["Shifts", ["วันที่", "ชื่อ", "กะ", "Note"]], ["Leave", ["วันที่เริ่ม", "วันที่สิ้นสุด", "ชื่อ", "ประเภท", "เหตุผล", "สถานะ", "Note"]], ["Handover", ["วันที่", "จากกะ", "ผู้ส่ง", "ผู้รับ", "เคสค้าง", "เรื่องต้องระวัง", "รับทราบ", "Note"]], ["Incidents", ["วันที่", "หัวข้อ", "ระดับ", "รายละเอียด", "ผู้รับผิดชอบ", "สถานะ", "ปิดเมื่อ", "สรุปหลังปิด", "Note"]], ["Announce", ["วันที่", "หัวข้อ", "ข้อความ", "ปักหมุด", "ผู้ประกาศ", "อ่านแล้ว", "Note"]], ["KB", ["หมวด", "หัวข้อ", "คำตอบ", "ใช้ไปแล้ว (ครั้ง)", "อัปเดตล่าสุด", "Note"]], ["Feedback", ["วันที่", "ประเภท", "หัวข้อ", "รายละเอียด", "จำนวนผู้เล่น", "สถานะ", "ผู้แจ้ง", "Note"]], ["Content", ["วันที่โพสต์", "ช่องทาง", "หัวข้อ", "สถานะ", "ผู้รับผิดชอบ", "Engagement", "Note"]], ["VIP", ["ชื่อผู้เล่น / ID", "ระดับ", "เรื่อง", "ผู้ดูแล", "ติดตามวันที่", "สถานะ", "Note"]], ["OKR", ["ไตรมาส", "เป้าหมาย", "ตัวชี้วัด", "เป้า", "ทำได้", "เจ้าของ", "Note"]], ["Kudos", ["วันที่", "จาก", "ถึง", "ข้อความ", "Note"]], ["Skills", ["ชื่อ", "ทักษะ", "ระดับ (1-5)", "สอนคนอื่นได้", "Note"]], ["Workload", ["ประเภทงาน", "นาทีต่อชิ้น", "จำนวนต่อเดือน", "Note"]], ["Users", ["อีเมล", "ชื่อเล่น", "สิทธิ์ (Manager/Admin/Staff)", "สถานะ (Active/ปิด)", "เข้าล่าสุด", "Note"]], ["Settings", ["คีย์", "ค่า", "Note"]], ["Permissions", ["คีย์", "ชนิด (menu/action)", "เปิดใช้", "Manager", "Admin", "Staff", "Note"]], ["Log", ["เวลา", "ผู้ใช้", "การกระทำ", "ชีท", "แถว", "รายละเอียด", "Note"]]];
-const TCOLS=['date','team','type','detail','owner','priority','due','status','done','late','note'];
+const MODS=[["AI_Plans", ["วันที่", "ผู้วิเคราะห์", "ช่วงข้อมูล", "ผลวิเคราะห์ (JSON)", "Note"]], ["Comments", ["วันที่", "รหัสงาน", "ผู้เขียน", "ข้อความ", "หัวหน้าช่วย", "Note"]], ["CheckIn", ["วันที่", "ชื่อ", "พลังงาน (1-5)", "ภาระงาน (1-5)", "สัปดาห์นี้ทำอะไร", "ติดปัญหา", "ต้องการให้ช่วย", "Note"]], ["OneOnOne", ["วันที่", "ชื่อ", "หัวข้อที่คุย", "สิ่งที่ตกลง", "ติดตามวันที่", "สถานะ", "Note"]], ["Shifts", ["วันที่", "ชื่อ", "กะ", "Note"]], ["Leave", ["วันที่เริ่ม", "วันที่สิ้นสุด", "ชื่อ", "ประเภท", "เหตุผล", "สถานะ", "Note"]], ["Handover", ["วันที่", "จากกะ", "ผู้ส่ง", "ผู้รับ", "เคสค้าง", "เรื่องต้องระวัง", "รับทราบ", "Note"]], ["Incidents", ["วันที่", "หัวข้อ", "ระดับ", "รายละเอียด", "ผู้รับผิดชอบ", "สถานะ", "ปิดเมื่อ", "สรุปหลังปิด", "Note"]], ["Announce", ["วันที่", "หัวข้อ", "ข้อความ", "ปักหมุด", "ผู้ประกาศ", "อ่านแล้ว", "Note"]], ["KB", ["หมวด", "หัวข้อ", "คำตอบ", "ใช้ไปแล้ว (ครั้ง)", "อัปเดตล่าสุด", "Note"]], ["Feedback", ["วันที่", "ประเภท", "หัวข้อ", "รายละเอียด", "จำนวนผู้เล่น", "สถานะ", "ผู้แจ้ง", "Note"]], ["Content", ["วันที่โพสต์", "ช่องทาง", "หัวข้อ", "สถานะ", "ผู้รับผิดชอบ", "Engagement", "Note"]], ["VIP", ["ชื่อผู้เล่น / ID", "ระดับ", "เรื่อง", "ผู้ดูแล", "ติดตามวันที่", "สถานะ", "Note"]], ["OKR", ["ไตรมาส", "เป้าหมาย", "ตัวชี้วัด", "เป้า", "ทำได้", "เจ้าของ", "Note"]], ["Kudos", ["วันที่", "จาก", "ถึง", "ข้อความ", "Note"]], ["Skills", ["ชื่อ", "ทักษะ", "ระดับ (1-5)", "สอนคนอื่นได้", "Note"]], ["Workload", ["ประเภทงาน", "นาทีต่อชิ้น", "จำนวนต่อเดือน", "Note"]], ["Users", ["อีเมล", "ชื่อเล่น", "สิทธิ์ (Manager/Admin/Staff)", "สถานะ (Active/ปิด)", "เข้าล่าสุด", "Note"]], ["Settings", ["คีย์", "ค่า", "Note"]], ["Permissions", ["คีย์", "ชนิด (menu/action)", "เปิดใช้", "Manager", "Admin", "Staff", "Note"]], ["Log", ["เวลา", "ผู้ใช้", "การกระทำ", "ชีท", "แถว", "รายละเอียด", "Note"]]];
+const TCOLS=['date','team','type','detail','owner','priority','due','status','done','late','id','note'];const newId=()=>'T'+new Date(Date.now()+7*36e5).toISOString().slice(2,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
 let TOKEN=null,EMAIL='',_tc=null;
 const SAPI='https://sheets.googleapis.com/v4/spreadsheets/'+CFG.sheetId;
 function login(prompt){return new Promise((ok,no)=>{_tc=_tc||google.accounts.oauth2.initTokenClient({client_id:CFG.clientId,scope:CFG.scope,callback:()=>{}});
@@ -147,7 +147,7 @@ const BE={
   if(!EMAIL){try{EMAIL=(await (await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+TOKEN}})).json()).email||''}catch(e){}}
   if(!_ensured){await ensureSheets();_ensured=true}
   const names=MODS.map(m=>m[0]).filter(n=>n!=='Log');
-  const R=await batchGet(["'Tasks'!A3:K","'Team'!A3:G","'_lists'!A2:F","'วิธีใช้'!A13:B","'KPI_Target'!A3:C",...names.map(n=>`'${n}'!A3:${String.fromCharCode(64+MODS.find(m=>m[0]===n)[1].length)}`)]);
+  const R=await batchGet(["'Tasks'!A3:L","'Team'!A3:G","'_lists'!A2:F","'วิธีใช้'!A13:B","'KPI_Target'!A3:C",...names.map(n=>`'${n}'!A3:${String.fromCharCode(64+MODS.find(m=>m[0]===n)[1].length)}`)]);
   const users=R[5+names.indexOf('Users')];let me={email:EMAIL.toLowerCase(),nick:'',role:'Staff'};
   if(!users.some(r=>r[0]))me.role='Admin';let urow=0;users.forEach((r,i)=>{if(String(r[0]).toLowerCase()===me.email){me.nick=r[1]||'';me.role=r[2]||'Staff';me.off=r[3]==='ปิด';urow=i+3}});
   if(me.off)throw new Error('บัญชีนี้ถูกปิดสิทธิ์ กรุณาติดต่อ Admin');
@@ -168,12 +168,12 @@ const BE={
   else{row=cur.length+3;for(let i=0;i<cur.length;i++)if(!cur[i][0]&&!cur[i][1]){row=i+3;break}}
   let done=o.status==='เสร็จ'?(o.done||D.now):'';
   const v=[o.date||'',o.team||'',o.type||'',o.detail||'',o.owner||'',o.priority||'',o.due||'',o.status||'',done];
-  await putVals([{range:`'Tasks'!A${row}:I${row}`,values:[v]},{range:`'Tasks'!K${row}`,values:[[o.note||'']]}]);
+  await putVals([{range:`'Tasks'!A${row}:I${row}`,values:[v]},{range:`'Tasks'!K${row}:L${row}`,values:[[(o.row||o.restore)&&o.id?o.id:newId(),o.note||'']]}]);
   BE.log(o.row?'แก้งาน':'เพิ่มงาน','Tasks',row,(o.detail||'')+' · '+o.status);return row},
- async deleteTask(row,check){const [r]=await batchGet([`'Tasks'!A${row}:K${row}`]);const v=r[0]||[];if(String(v[3]??'')!==check)throw new Error('ข้อมูลไม่ตรง กรุณารีเฟรช');
+ async deleteTask(row,check){const [r]=await batchGet([`'Tasks'!A${row}:L${row}`]);const v=r[0]||[];if(String(v[3]??'')!==check)throw new Error('ข้อมูลไม่ตรง กรุณารีเฟรช');
   await BE.log('ลบงาน','Tasks',row,JSON.stringify(v.map((x,j)=>[0,6,8].includes(j)?ser(x):x)));
-  await gf(SAPI+'/values:batchClear',{method:'POST',body:JSON.stringify({ranges:[`'Tasks'!A${row}:I${row}`,`'Tasks'!K${row}`]})});return true},
- async restoreTask(json){const v=JSON.parse(json),o={};TCOLS.forEach((c,j)=>o[c]=v[j]??'');return BE.saveTask(o)},
+  await gf(SAPI+'/values:batchClear',{method:'POST',body:JSON.stringify({ranges:[`'Tasks'!A${row}:I${row}`,`'Tasks'!K${row}:L${row}`]})});return true},
+ async restoreTask(json){const v=JSON.parse(json),o={};TCOLS.forEach((c,j)=>o[c]=v[j]??'');o.restore=1;return BE.saveTask(o)},
  async saveMod(n,row,cells){const w=MODS.find(m=>m[0]===n)[1].length,v=[...cells.slice(0,w)];while(v.length<w)v.push('');
   if((n==='Users'||n==='Settings')&&D&&D.me.role!=='Admin')throw new Error('เฉพาะ Admin');
   const isNew=!row;if(!row){const [c]=await batchGet([`'${n}'!A3:A`]);row=c.length+3;}
@@ -375,7 +375,7 @@ VIEWS.mine=()=>{
 async function quickStatus(row,st){const t=D.tasks.find(x=>x.row===row);const old=t.status;await saveTask({...t,status:st,check:t.detail},'อัปเดตสถานะเป็น '+st,()=>saveTask({...t,status:old,check:t.detail}))}
 async function stuck(row){const t=D.tasks.find(x=>x.row===row);const why=prompt('ติดปัญหาเรื่องอะไร? (หัวหน้าจะเห็นในงานนี้)');if(!why)return;
  await saveTask({...t,status:'รอข้อมูล',note:('🆘 '+why+' '+(t.note||'')).trim(),check:t.detail},'แจ้งหัวหน้าแล้ว');
- await api('saveMod','Comments',null,[today(),row,myNick()||D.me.email,'🆘 ติดปัญหา: '+why,'','']);load(true)}
+ await api('saveMod','Comments',null,[today(),(D.tasks.find(x=>x.row===row)||{}).id||row,myNick()||D.me.email,'🆘 ติดปัญหา: '+why,'','']);load(true)}
 
 VIEWS.board=()=>{
  head(`บอร์ดงาน<span>ทีม</span>`,'ลากการ์ดเพื่อเปลี่ยนสถานะ · กด N เพื่อเพิ่มงาน');const mode=ST.tab||LS.get('tc-board','kb');
@@ -649,7 +649,7 @@ async function delMod(n,row){if(!confirm('ลบรายการนี้? (�
 function taskForm(row){const t=row?D.tasks.find(x=>x.row===row):{date:today(),team:'',status:'ยังไม่เริ่ม',priority:'ปกติ'};
  const tpl=JSON.parse(LS.get('tc-tpl','[]'));
  const types=tm=>(D.lists.typesBy&&D.lists.typesBy[tm])||D.lists.types;
- const comments=row?(D.mods.Comments||[]).filter(c=>+c.c[1]===row):[];
+ const comments=row?(D.mods.Comments||[]).filter(c=>{const t=D.tasks.find(x=>x.row===row);return (t&&t.id&&c.c[1]===t.id)||+c.c[1]===row}):[];
  modal(row?'รายละเอียดงาน':'เพิ่มงานใหม่',`${!row&&tpl.length?`<div class="tabs" style="margin-bottom:12px">${tpl.map((x,i)=>`<button onclick="useTpl(${i})">⚡ ${esc(x.detail)}</button>`).join('')}</div>`:''}
  <div class="form"><label class="w">รายละเอียดงาน *<input id="tD" value="${esc(t.detail)}" placeholder="เช่น ตอบเคสเติมเงินไม่เข้า #2240"></label>
  <label>ทีม<select id="tT" onchange="tY.innerHTML=(${JSON.stringify(D.lists.typesBy||{})}[this.value]||${JSON.stringify(D.lists.types)}).map(x=>'<option>'+x+'</option>').join('')">${D.lists.team.map(x=>`<option ${x===t.team?'selected':''}>${x}</option>`).join('')}</select></label>
@@ -668,14 +668,14 @@ function formTask(){return{detail:tD.value.trim(),team:tT.value,type:tY.value,ow
 function useTpl(i){const x=JSON.parse(LS.get('tc-tpl','[]'))[i];tD.value=x.detail;tT.value=x.team;tT.onchange();tY.value=x.type;tP.value=x.priority;tN.value=x.note||''}
 function saveTpl(){const x=formTask();if(!x.detail)return toast('ใส่รายละเอียดก่อน');const a=JSON.parse(LS.get('tc-tpl','[]'));a.push(x);LS.set('tc-tpl',JSON.stringify(a.slice(-8)));toast('บันทึกแม่แบบแล้ว')}
 async function submitTask(row){const x=formTask();if(row){const o=D.tasks.find(t=>t.row===row);if(o&&o.owner!==myNick()&&!canA('editOthers'))return toast('ไม่มีสิทธิ์แก้งานของคนอื่น')}if(!x.detail)return toast('กรุณาใส่รายละเอียดงาน');const rep=+tR.value;
- const old=row?D.tasks.find(t=>t.row===row):null;if(old){x.row=row;x.check=old.detail;x.done=x.status==='เสร็จ'?old.done:''}dlg.close();
+ const old=row?D.tasks.find(t=>t.row===row):null;if(old){x.row=row;x.id=old.id;x.check=old.detail;x.done=x.status==='เสร็จ'?old.done:''}dlg.close();
  await saveTask(x,row?'บันทึกแล้ว':'เพิ่มงานแล้ว');
  if(rep&&x.due){for(let i=1;i<=(rep===1?5:rep===7?4:3);i++){const d=dd(x.due);d.setDate(d.getDate()+rep*i);await api('saveTask',{...x,row:null,check:null,status:'ยังไม่เริ่ม',due:d.toISOString().slice(0,10)})}toast('สร้างงานประจำล่วงหน้าแล้ว');load(true)}}
 async function saveTask(x,msg,undo){try{await api('saveTask',x);toast(msg||'บันทึกแล้ว',undo);load(true)}catch(e){queue(['saveTask',x]);toast('ยังไม่ได้บันทึก: '+(e.message||e)+' · จะลองใหม่อัตโนมัติ')}}
 async function delTask(row){const t=D.tasks.find(x=>x.row===row);if(!confirm('ลบงาน "'+t.detail+'"?'))return;dlg.close();await api('deleteTask',row,t.detail);
  toast('ลบงานแล้ว',()=>api('saveTask',{...t,row:null}).then(()=>load(true)));load(true)}
 function dupTask(row){const t=D.tasks.find(x=>x.row===row);dlg.close();taskForm();setTimeout(()=>{tD.value=t.detail;tT.value=t.team;tT.onchange();tY.value=t.type;tO.value=t.owner;tP.value=t.priority;tN.value=t.note},60)}
-async function addComment(row){const m=tC.value.trim();if(!m)return;const h=window.tH&&tH.checked?'ใช่':'';await api('saveMod','Comments',null,[today(),row,myNick()||D.me.email,m,h,'']);dlg.close();toast('ส่งความคิดเห็นแล้ว');await load(true);taskForm(row)}
+async function addComment(row){const m=tC.value.trim();if(!m)return;const h=window.tH&&tH.checked?'ใช่':'';await api('saveMod','Comments',null,[today(),(D.tasks.find(x=>x.row===row)||{}).id||row,myNick()||D.me.email,m,h,'']);dlg.close();toast('ส่งความคิดเห็นแล้ว');await load(true);taskForm(row)}
 
 /* ---------- ออฟไลน์: คิวลองใหม่ ---------- */
 function queue(job){const q=JSON.parse(LS.get('tc-q','[]'));q.push(job);LS.set('tc-q',JSON.stringify(q))}
