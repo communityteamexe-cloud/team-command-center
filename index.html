@@ -24,7 +24,7 @@ aside button svg{width:18px;height:18px;flex:none}
 aside button:hover{color:var(--tx);background:var(--gl)}
 aside button.on{color:var(--tx);background:linear-gradient(145deg,color-mix(in srgb,var(--a1) 30%,transparent),color-mix(in srgb,var(--a3) 20%,transparent));border-color:var(--line)}
 aside button .bd{margin-left:auto;font-size:11px;padding:0 7px;border-radius:99px;background:var(--r);color:#fff}
-main{padding:20px clamp(12px,3vw,34px) 90px;max-width:1360px;width:100%}
+main{padding:20px clamp(12px,3vw,34px) 90px;width:100%;min-width:0}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:18px}
 .top h1{margin:0;font-size:clamp(24px,3vw,36px);line-height:1.1}
 .top h1 span{background:linear-gradient(90deg,var(--a1),var(--a2) 50%,var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -119,11 +119,14 @@ const CFG={clientId:'730724941237-bckstjba2u8lgncckjejuopme8c959vu.apps.googleus
  scope:'https://www.googleapis.com/auth/spreadsheets openid email'};
 const MODS=[["Holidays", ["วันที่", "ชื่อวันหยุด", "ประเภท", "ที่มา", "Note"]], ["AI_Plans", ["วันที่", "ผู้วิเคราะห์", "ช่วงข้อมูล", "ผลวิเคราะห์ (JSON)", "Note"]], ["Comments", ["วันที่", "รหัสงาน", "ผู้เขียน", "ข้อความ", "หัวหน้าช่วย", "Note"]], ["CheckIn", ["วันที่", "ชื่อ", "พลังงาน (1-5)", "ภาระงาน (1-5)", "สัปดาห์นี้ทำอะไร", "ติดปัญหา", "ต้องการให้ช่วย", "Note"]], ["OneOnOne", ["วันที่", "ชื่อ", "หัวข้อที่คุย", "สิ่งที่ตกลง", "ติดตามวันที่", "สถานะ", "Note"]], ["Shifts", ["วันที่", "ชื่อ", "กะ", "Note"]], ["Leave", ["วันที่เริ่ม", "วันที่สิ้นสุด", "ชื่อ", "ประเภท", "เหตุผล", "สถานะ", "Note"]], ["Handover", ["วันที่", "จากกะ", "ผู้ส่ง", "ผู้รับ", "เคสค้าง", "เรื่องต้องระวัง", "รับทราบ", "Note"]], ["Incidents", ["วันที่", "หัวข้อ", "ระดับ", "รายละเอียด", "ผู้รับผิดชอบ", "สถานะ", "ปิดเมื่อ", "สรุปหลังปิด", "Note"]], ["Announce", ["วันที่", "หัวข้อ", "ข้อความ", "ปักหมุด", "ผู้ประกาศ", "อ่านแล้ว", "Note"]], ["KB", ["หมวด", "หัวข้อ", "คำตอบ", "ใช้ไปแล้ว (ครั้ง)", "อัปเดตล่าสุด", "Note"]], ["Feedback", ["วันที่", "ประเภท", "หัวข้อ", "รายละเอียด", "จำนวนผู้เล่น", "สถานะ", "ผู้แจ้ง", "Note"]], ["Content", ["วันที่โพสต์", "ช่องทาง", "หัวข้อ", "สถานะ", "ผู้รับผิดชอบ", "Engagement", "Note"]], ["VIP", ["ชื่อผู้เล่น / ID", "ระดับ", "เรื่อง", "ผู้ดูแล", "ติดตามวันที่", "สถานะ", "Note"]], ["OKR", ["ไตรมาส", "เป้าหมาย", "ตัวชี้วัด", "เป้า", "ทำได้", "เจ้าของ", "Note"]], ["Kudos", ["วันที่", "จาก", "ถึง", "ข้อความ", "Note"]], ["Skills", ["ชื่อ", "ทักษะ", "ระดับ (1-5)", "สอนคนอื่นได้", "Note"]], ["Workload", ["ประเภทงาน", "นาทีต่อชิ้น", "จำนวนต่อเดือน", "Note"]], ["Users", ["อีเมล", "ชื่อเล่น", "สิทธิ์ (Manager/Admin/Staff)", "สถานะ (Active/ปิด)", "เข้าล่าสุด", "Note"]], ["Settings", ["คีย์", "ค่า", "Note"]], ["Permissions", ["คีย์", "ชนิด (menu/action)", "เปิดใช้", "Manager", "Admin", "Staff", "Note"]], ["Log", ["เวลา", "ผู้ใช้", "การกระทำ", "ชีท", "แถว", "รายละเอียด", "Note"]]];
 const TCOLS=['date','team','type','detail','owner','priority','due','status','done','late','id','note'];const newId=()=>'T'+new Date(Date.now()+7*36e5).toISOString().slice(2,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
-let TOKEN=null,EMAIL='',_tc=null;
+let TOKEN=null,EMAIL='',_tc=null,TEXP=0;
 const SAPI='https://sheets.googleapis.com/v4/spreadsheets/'+CFG.sheetId;
 function login(prompt){return new Promise((ok,no)=>{_tc=_tc||google.accounts.oauth2.initTokenClient({client_id:CFG.clientId,scope:CFG.scope,callback:()=>{}});
- _tc.callback=r=>{if(r.error)return no(r);TOKEN=r.access_token;setTimeout(()=>TOKEN=null,(r.expires_in-60)*1000);ok()};_tc.error_callback=no;_tc.requestAccessToken({prompt:prompt||''})})}
-async function gf(url,opt={},retry=true){if(!TOKEN)await login();const r=await fetch(url,{...opt,headers:{Authorization:'Bearer '+TOKEN,'Content-Type':'application/json'}});
+ _tc.callback=r=>{if(r.error)return no(r);TOKEN=r.access_token;TEXP=Date.now()+(r.expires_in-120)*1000;saveTok();ok()};_tc.error_callback=no;_tc.requestAccessToken({prompt:prompt||'',login_hint:EMAIL||undefined})})}
+function saveTok(){LS.set('tc-tok',JSON.stringify({t:TOKEN,x:TEXP,e:EMAIL}))}
+function logout(){try{google.accounts.oauth2.revoke(TOKEN,()=>{})}catch(e){}localStorage.removeItem('tc-tok');location.reload()}
+async function renew(){try{await login('');document.getElementById('rnw')?.remove();load(true)}catch(e){if(!document.getElementById('rnw')){const b=document.createElement('div');b.id='rnw';b.className='toast';b.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:50';b.innerHTML='การเข้าระบบหมดอายุ <button class="btn p s" onclick="renew()">ต่ออายุ (คลิกเดียว)</button>';document.body.appendChild(b)}throw e}}
+async function gf(url,opt={},retry=true){if(!TOKEN||Date.now()>TEXP)await renew();const r=await fetch(url,{...opt,headers:{Authorization:'Bearer '+TOKEN,'Content-Type':'application/json'}});
  if(r.status===401&&retry){TOKEN=null;return gf(url,opt,false)}const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);return j}
 const ser=v=>{if(typeof v!=='number')return v??'';const d=new Date(Date.UTC(1899,11,30)+Math.round(v*864e5));return d.toISOString().slice(0,10)};
 const isoDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -144,7 +147,7 @@ async function ensureSheets(){const meta=await gf(SAPI+'?fields=sheets.propertie
 let _ensured=false;
 const BE={
  async getAll(){
-  if(!EMAIL){try{EMAIL=(await (await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+TOKEN}})).json()).email||''}catch(e){}}
+  if(!EMAIL){try{EMAIL=(await (await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+TOKEN}})).json()).email||'';saveTok()}catch(e){}}
   if(!_ensured){await ensureSheets();_ensured=true}
   const names=MODS.map(m=>m[0]).filter(n=>n!=='Log');
   const R=await batchGet(["'Tasks'!A3:L","'Team'!A3:G","'_lists'!A2:F","'วิธีใช้'!A13:B","'KPI_Target'!A3:C",...names.map(n=>`'${n}'!A3:${String.fromCharCode(64+MODS.find(m=>m[0]===n)[1].length)}`)]);
@@ -256,11 +259,15 @@ const MENU_DEF={ai:['Manager','Admin'],log:['Manager','Admin'],set:['Manager','A
 function permRow(k){return((D&&D.mods.Permissions)||[]).find(r=>r.c[0]===k)}
 function can(k){if(k==='dev'||k==='set')return k==='dev'?D.me.role==='Admin':true;const r=permRow(k);if(r){if(r.c[2]==='ไม่')return false;return r.c[3+ROLES.indexOf(D.me.role)]!=='ไม่'}return(MENU_DEF[k]||ROLES).includes(D.me.role)}
 function canA(k){const r=permRow('act:'+k);if(r)return r.c[3+ROLES.indexOf(D.me.role)]==='ใช่';const a=ACTS.find(x=>x[0]===k);return a?a[2].includes(D.me.role):true}
-function navItems(){return NAV.flatMap(([g,a])=>a.filter(x=>!D||can(x[0])).map(x=>x[0].startsWith('m:')?{k:x[0],i:MOD[x[0].slice(2)].i,t:MOD[x[0].slice(2)].t,g}:{k:x[0],i:x[1],t:x[2],g}))}
+const cfgGet=k=>((D&&D.mods.Settings||[]).find(r=>r.c[0]===k)||{c:[]}).c[1];
+function orderedNav(){let o=ST.mo;if(!o){try{o=JSON.parse(cfgGet('menuOrder')||'[]')}catch(e){o=[]}}const idx=k=>{const i=o.indexOf(k);return i<0?999:i};return NAV.map(([g,a])=>[g,[...a].sort((x,y)=>idx(x[0])-idx(y[0]))])}
+function moveMenu(k,d){const N=orderedNav();for(const [g,a] of N){const i=a.findIndex(x=>x[0]===k);if(i<0)continue;const j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]}ST.mo=N.flatMap(([g,a])=>a.map(x=>x[0]));render()}
+async function saveSetting(k,val){const S=D.mods.Settings||[],r=S.find(x=>x.c[0]===k);if(r)await api('saveMod','Settings',r.row,[k,val,r.c[2]||'']);else await api('saveMod','Settings',null,[k,val,''])}
+function navItems(){return orderedNav().flatMap(([g,a])=>a.filter(x=>!D||can(x[0])).map(x=>x[0].startsWith('m:')?{k:x[0],i:MOD[x[0].slice(2)].i,t:MOD[x[0].slice(2)].t,g}:{k:x[0],i:x[1],t:x[2],g}))}
 function drawSide(){
  const bad={board:D.tasks.filter(late).length,'m:Incidents':(D.mods.Incidents||[]).filter(r=>r.c[5]!=='ปิดแล้ว').length,mine:D.tasks.filter(t=>t.owner===myNick()&&late(t)).length};
- side.innerHTML=`<div class="brand"><div class="logo">TC</div><div>Team Command<div class="sub">${esc(D.me.nick||D.me.email||'')} · ${D.me.role}</div></div></div><button class="addtop" onclick="taskForm()">${svg('plus')}<span>เพิ่มงาน</span><span class="kbd">N</span></button>`+
- NAV.map(([g,a])=>[g,a.filter(x=>can(x[0]))]).filter(([g,a])=>a.length).map(([g,a])=>`<div class="grp">${g}</div>`+a.map(x=>{const k=x[0],m=k.startsWith('m:')?MOD[k.slice(2)]:null;
+ side.innerHTML=`<div class="brand"><div class="logo">TC</div><div>Team Command<div class="sub">${esc(D.me.nick||D.me.email||'')} · ${D.me.role} · <a onclick="event.stopPropagation();logout()" style="cursor:pointer;text-decoration:underline">ออก</a></div></div></div><button class="addtop" onclick="taskForm()">${svg('plus')}<span>เพิ่มงาน</span><span class="kbd">N</span></button>`+
+ orderedNav().map(([g,a])=>[g,a.filter(x=>can(x[0]))]).filter(([g,a])=>a.length).map(([g,a])=>`<div class="grp">${g}</div>`+a.map(x=>{const k=x[0],m=k.startsWith('m:')?MOD[k.slice(2)]:null;
   return `<button class="${V===k?'on':''}" title="${HELP[k]?HELP[k][0]+' → '+HELP[k][1]:''}" onclick="go('${k}')">${svg(m?m.i:x[1])}<span>${m?m.t:x[2]}</span>${bad[k]?`<span class="bd">${bad[k]}</span>`:''}</button>`}).join('')).join('');
 }
 function go(k){if(D&&!can(k)){toast('ไม่มีสิทธิ์เข้าเมนูนี้');return}V=k;ST.tab='';side.classList.remove('open');render();scrollTo(0,0);LS.set('tc-view',k)}
@@ -277,7 +284,7 @@ async function load(quiet){
  try{const d=await api('getAll');D=d;document.body.classList.remove('pre');setLive(true);render();}catch(e){setLive(false);if(!quiet)toast('โหลดข้อมูลไม่สำเร็จ: '+(e.message||e))}
 }
 function setLive(on){live.classList.toggle('off',!on);live.querySelector('span').textContent=on?'อัปเดตสด':'ออฟไลน์'}
-setInterval(()=>{if(D&&TOKEN&&!document.hidden&&!dlg.open)load(true)},60000);
+setInterval(()=>{if(D&&TOKEN&&Date.now()<TEXP&&!document.hidden&&!dlg.open)load(true)},60000);
 
 function head(t,s){ttl.innerHTML=t;stl.textContent=s||''}
 const HELP={
@@ -576,9 +583,9 @@ VIEWS.dev=()=>{head(`Dev <span>Tool</span>`,'เปิด/ปิดเมนู 
  let h=`<div class="tabs" style="margin-bottom:14px">${T.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="ST.tab='${k}';render()">${l}</button>`).join('')}</div>`;
  const yes=(r,i,def)=>r?r.c[i]!=='ไม่':def;
  if(tab==='menu'){const items=navItems().filter(n=>n.k!=='dev');
-  h+=`<div class="t tw"><p class="sub">ปิด "เปิดใช้" = ซ่อนเมนูจากทุกคน · ติ๊กตำแหน่ง = ตำแหน่งนั้นเห็นเมนู (Dev Tool เห็นเฉพาะ Admin เสมอ)</p><table><thead><tr><th>กลุ่ม</th><th>เมนู</th><th>เปิดใช้</th>${ROLES.map(r=>`<th>${r}</th>`).join('')}</tr></thead><tbody>
-  ${NAV.flatMap(([g,a])=>a.filter(x=>x[0]!=='dev').map(x=>{const k=x[0],m=k.startsWith('m:')?MOD[k.slice(2)]:null,r=permRow(k),def=MENU_DEF[k]||ROLES;
-   return `<tr><td class="sub">${g}</td><td>${svg(m?m.i:x[1]).replace('<svg','<svg style="width:16px;vertical-align:-3px"')} ${m?m.t:x[2]}</td><td><label class="sw"><input type="checkbox" class="pm" data-k="${k}" data-i="2" ${yes(r,2,true)?'checked':''}><i></i></label></td>${ROLES.map((ro,j)=>`<td><input type="checkbox" class="pm" data-k="${k}" data-i="${3+j}" style="width:auto" ${r?(r.c[3+j]!=='ไม่'?'checked':''):(def.includes(ro)?'checked':'')}></td>`).join('')}</tr>`})).join('')}</tbody></table>
+  h+=`<div class="t tw"><p class="sub">กด ▲▼ เลื่อนลำดับเมนูในกลุ่ม · ปิด "เปิดใช้" = ซ่อนเมนูจากทุกคน · ติ๊กตำแหน่ง = ตำแหน่งนั้นเห็นเมนู (Dev Tool เห็นเฉพาะ Admin เสมอ)</p><table><thead><tr><th>กลุ่ม</th><th>ลำดับ</th><th>เมนู</th><th>เปิดใช้</th>${ROLES.map(r=>`<th>${r}</th>`).join('')}</tr></thead><tbody>
+  ${orderedNav().flatMap(([g,a])=>a.filter(x=>x[0]!=='dev').map((x,ix,arr)=>{const k=x[0],m=k.startsWith('m:')?MOD[k.slice(2)]:null,r=permRow(k),def=MENU_DEF[k]||ROLES;
+   return `<tr><td class="sub">${g}</td><td><button class="btn s" title="เลื่อนขึ้น" ${ix?'':'disabled'} onclick="moveMenu('${k}',-1)">▲</button> <button class="btn s" title="เลื่อนลง" ${ix<arr.length-1?'':'disabled'} onclick="moveMenu('${k}',1)">▼</button></td><td>${svg(m?m.i:x[1]).replace('<svg','<svg style="width:16px;vertical-align:-3px"')} ${m?m.t:x[2]}</td><td><label class="sw"><input type="checkbox" class="pm" data-k="${k}" data-i="2" ${yes(r,2,true)?'checked':''}><i></i></label></td>${ROLES.map((ro,j)=>`<td><input type="checkbox" class="pm" data-k="${k}" data-i="${3+j}" style="width:auto" ${r?(r.c[3+j]!=='ไม่'?'checked':''):(def.includes(ro)?'checked':'')}></td>`).join('')}</tr>`})).join('')}</tbody></table>
   <div class="bar2" style="margin-top:12px"><button class="btn p" onclick="savePerms()">บันทึกสิทธิ์เมนู</button><button class="btn" onclick="document.querySelectorAll('.pm[data-i=&quot;2&quot;]').forEach(c=>c.checked=true)">เปิดทุกเมนู</button><button class="btn" onclick="document.querySelectorAll('.pm[data-i=&quot;2&quot;]').forEach(c=>c.checked=false)">ปิดทุกเมนู</button><button class="btn" onclick="resetPerms()">คืนค่าเริ่มต้น</button></div></div>`}
  else if(tab==='users'){const U=D.mods.Users||[];
   h+=`<div class="t tw"><div class="bar2"><button class="btn p" onclick="modForm('Users',null,['','','Staff','Active'])">+ เพิ่มผู้ใช้</button><span class="sub">ถ้ายังไม่มีผู้ใช้ในตารางนี้ ทุกคนที่ล็อกอินได้จะเป็น Admin ชั่วคราว · ตอนนี้แอปอยู่โหมด Testing คนใหม่ต้องเพิ่มใน Google Cloud ด้วย (บอกโพนี่)</span></div>
@@ -609,7 +616,7 @@ const VER='1.2 (07/12/2569)';
 function permRows(){const map={};(D.mods.Permissions||[]).forEach(r=>map[r.c[0]]=[...r.c]);
  document.querySelectorAll('.pm,.pa').forEach(c=>{const k=c.dataset.k;if(!map[k]){const isA=k.startsWith('act:');map[k]=[k,isA?'action':'menu','ใช่','ใช่','ใช่','ใช่','']}map[k][+c.dataset.i]=c.checked?'ใช่':'ไม่'});
  return Object.values(map).map(r=>{while(r.length<7)r.push('');return r.map(x=>x??'')})}
-async function savePerms(){try{await api('savePerms',permRows());toast('บันทึกสิทธิ์แล้ว');load(true)}catch(e){toast('บันทึกไม่สำเร็จ: '+(e.message||e))}}
+async function savePerms(){try{await api('savePerms',permRows());if(ST.mo){await saveSetting('menuOrder',JSON.stringify(ST.mo))}toast('บันทึกสิทธิ์แล้ว');load(true)}catch(e){toast('บันทึกไม่สำเร็จ: '+(e.message||e))}}
 async function resetPerms(){if(!confirm('คืนค่าสิทธิ์เมนูทั้งหมดเป็นค่าเริ่มต้น?'))return;await api('savePerms',(D.mods.Permissions||[]).filter(r=>String(r.c[0]).startsWith('act:')).map(r=>r.c));toast('คืนค่าแล้ว');load(true)}
 async function setUser(row,i,val){const r=D.mods.Users.find(x=>x.row===row),c=[...r.c];c[i]=val;if(String(c[0]).toLowerCase()===D.me.email&&(i===3&&val==='ปิด'||i===2&&val!=='Admin')&&!confirm('นี่คือบัญชีของคุณเอง ถ้าเปลี่ยน คุณจะเข้า Dev Tool ไม่ได้อีก ยืนยันไหม?'))return render();await api('saveMod','Users',row,c);toast('อัปเดตผู้ใช้แล้ว');load(true)}
 async function saveCfg(){const S=D.mods.Settings||[];for(const [k] of _cfgF){const val=document.getElementById('cfg_'+k).value,r=S.find(x=>x.c[0]===k);if(r){if(String(r.c[1])!==val)await api('saveMod','Settings',r.row,[k,val,r.c[2]||''])}else if(val!=='')await api('saveMod','Settings',null,[k,val,''])}toast('บันทึกค่าระบบแล้ว');load(true)}
@@ -705,6 +712,7 @@ addEventListener('keydown',e=>{const tag=(e.target.tagName||'');if((e.ctrlKey||e
 /* ---------- เริ่ม ---------- */
 theme();V=LS.get('tc-view','dash');head('Team Command <span>Center</span>','ทีม CS & Community');
 v.innerHTML=`<div class="t" style="max-width:460px;margin:40px auto;text-align:center"><div class="logo" style="margin:0 auto 14px;width:56px;height:56px;font-size:20px">TC</div><h2 style="margin:0 0 6px">เข้าสู่ระบบ</h2><p class="sub">ใช้บัญชี Google ที่ได้รับสิทธิ์เข้าไฟล์ทีมเท่านั้น</p><button class="btn p" id="lg" style="width:100%;padding:12px">เข้าสู่ระบบด้วย Google</button><p class="sub" id="lge"></p></div>`;
+{const sv=JSON.parse(LS.get('tc-tok','null')||'null');if(sv&&sv.t&&Date.now()<sv.x){TOKEN=sv.t;TEXP=sv.x;EMAIL=sv.e||'';head('กำลังโหลด…','');v.innerHTML='<div class="t">'+empty('กำลังโหลดข้อมูล…')+'</div>';load().catch(()=>{localStorage.removeItem('tc-tok');location.reload()})}}
 lg.onclick=async()=>{try{await login('select_account');head('กำลังโหลด…','');v.innerHTML='<div class="t">'+empty('กำลังโหลดข้อมูลจาก Google Sheets…')+'</div>';await load()}catch(e){lge.textContent='เข้าสู่ระบบไม่สำเร็จ: '+(e.message||e.error||e.type||'')}};
 
 </script>
