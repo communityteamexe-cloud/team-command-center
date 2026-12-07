@@ -27,23 +27,42 @@ const active=team.filter(p=>p.status==='Active');
 const mgrEmails=usersR.filter(r=>/Admin|Manager/.test(r[2]||'')&&r[0]).map(r=>String(r[0]).trim());
 const open=tasks.filter(t=>t.status!=='เสร็จ'),late=open.filter(t=>t.due&&t.due<today);
 const daysAgo=n=>{const d=new Date(bkk);d.setUTCDate(d.getUTCDate()-n);return d.toISOString().slice(0,10)};
-function stats(kind){const since=kind==='รายงานเดือน'?daysAgo(31):kind==='สรุปสัปดาห์'?daysAgo(7):today;
+function stats(kind){const since=kind==='รายงานเดือน'?daysAgo(31):kind==='สรุปสัปดาห์'?daysAgo(7):kind==='สรุปเช้า'?daysAgo(1):today;
  const done=tasks.filter(t=>t.status==='เสร็จ'&&t.done>=since);
  return{today,kind,openTotal:open.length,overdue:late.length,dueToday:open.filter(t=>t.due===today).length,doneInPeriod:done.length,newInPeriod:tasks.filter(t=>t.date>=since).length,
   perPerson:active.map(p=>({n:p.nick,open:open.filter(t=>t.owner===p.nick).length,late:late.filter(t=>t.owner===p.nick).length,done:done.filter(t=>t.owner===p.nick).length})),
   overdueList:late.slice(0,30).map(t=>[t.id,t.detail,t.owner,t.due]),urgent:open.filter(t=>/ด่วน|สูง/.test(t.pri)).slice(0,20).map(t=>[t.detail,t.owner,t.due])}}
 function plain(st){return[`งานค้าง ${st.openTotal} · เลยกำหนด ${st.overdue} · ครบกำหนดวันนี้ ${st.dueToday} · ปิดงานในช่วงนี้ ${st.doneInPeriod}`,
  ...st.perPerson.filter(p=>p.open||p.late).map(p=>`• ${p.n}: ค้าง ${p.open}${p.late?' (เลยกำหนด '+p.late+')':''}`)].join('\n')}
-async function ai(st,extra){if(!E.OPENAI_API_KEY)return plain(st);
+async function ai(st,extra){if(!E.OPENAI_API_KEY)return null;
  try{const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+E.OPENAI_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:S('cronModel')||'gpt-4o-mini',messages:[
   {role:'system',content:'คุณคือผู้ช่วยหัวหน้าทีม CS/Community เขียนรายงาน "'+st.kind+'" ภาษาไทย กระชับ อ่านบนมือถือง่าย ใช้ bullet ไม่เกิน 12 บรรทัด ใช้เฉพาะตัวเลขที่ให้ ห้ามเดา ชี้จุดเสี่ยงและสิ่งที่ควรทำต่อ 1-3 ข้อ ไม่ต้องทักทาย'+(extra?' คำสั่งเพิ่มเติม: '+extra:'')},
   {role:'user',content:JSON.stringify(st)}]})});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);return j.choices[0].message.content.trim()}
- catch(e){console.log('AI error',e.message);return plain(st)}}
+ catch(e){console.log('AI error',e.message);return null}}
 const mailer=E.GMAIL_USER&&E.GMAIL_APP_PASSWORD?nodemailer.createTransport({service:'gmail',auth:{user:E.GMAIL_USER,pass:E.GMAIL_APP_PASSWORD}}):null;
 const escH=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
-async function mail(to,subject,body){if(!mailer||!to.length)return 0;
- await mailer.sendMail({from:`Team Command Center <${E.GMAIL_USER}>`,to:E.GMAIL_USER,bcc:to.join(','),subject,text:body+'\n\n'+WEB,
-  html:`<div style="font-family:Sarabun,Tahoma,sans-serif;font-size:15px"><div style="border-left:4px solid #F26522;padding-left:12px;white-space:pre-wrap">${escH(body)}</div><p><a href="${WEB}" style="color:#F26522">เปิด Team Command Center →</a></p></div>`});return to.length}
+async function mail(to,subject,text,html){if(!mailer||!to.length)return 0;
+ await mailer.sendMail({from:`Team Command Center <${E.GMAIL_USER}>`,to:E.GMAIL_USER,bcc:to.join(','),subject,text:text+'\n\n'+WEB,html});return to.length}
+const TD=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'],TM=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const thDate=`วัน${TD[dow]}ที่ ${dom} ${TM[bkk.getUTCMonth()]} ${bkk.getUTCFullYear()+543}`;
+const lateDays=t=>Math.round((Date.parse(today)-Date.parse(t.due))/864e5);
+const DONE_L={'สรุปเช้า':'ปิดงานตั้งแต่เมื่อวาน','สรุปเย็น':'ปิดงานวันนี้','สรุปสัปดาห์':'ปิดงาน 7 วัน','รายงานเดือน':'ปิดงาน 30 วัน'};
+function tile(n,l,bg,fg){return`<td style="background:${bg};border-radius:10px;padding:14px 6px;text-align:center;width:25%"><div style="font-size:28px;font-weight:700;color:${fg}">${n}</div><div style="font-size:13px;color:#666">${l}</div></td>`}
+function emailHTML({icon,name,kind,st,aiText,people,lateL,text,test}){
+ const sec=(h,b)=>`<tr><td style="padding:16px 28px 4px"><div style="font-weight:700;font-size:16px;margin-bottom:8px">${h}</div>${b}</td></tr>`;
+ const lines=s=>escH(s).replace(/\n/g,'<br>');
+ return`<!DOCTYPE html><html><body style="margin:0;background:#eceff1;font-family:Sarabun,Tahoma,sans-serif;padding:20px 8px"><table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+<table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#fff;border-radius:14px;overflow:hidden">
+<tr><td style="background:#111;padding:22px 28px"><div style="color:#F26522;font-size:13px;font-weight:700;letter-spacing:1px">TEAM COMMAND CENTER</div>
+<div style="color:#fff;font-size:24px;font-weight:700;margin-top:4px">${icon} ${escH(name)}${test?' <span style="font-size:13px;color:#F26522">(ทดสอบ)</span>':''}</div><div style="color:#aaa;font-size:14px">${thDate} · ทีม CS + Community</div></td></tr>
+${st?`<tr><td style="padding:22px 22px 8px"><table width="100%" cellpadding="0" cellspacing="6"><tr>${tile(st.openTotal,'งานค้าง','#FFF4EC','#111')}${tile(st.overdue,'เลยกำหนด','#FDECEC','#D93025')}${tile(st.dueToday,'ครบกำหนดวันนี้','#FFF8E1','#B26A00')}${tile(st.doneInPeriod,DONE_L[kind]||'ปิดงาน','#E8F5E9','#1E8E3E')}</tr></table></td></tr>`:''}
+${aiText?`<tr><td style="padding:8px 28px"><div style="border-left:4px solid #F26522;background:#FAFAFA;border-radius:0 10px 10px 0;padding:14px 16px"><div style="font-weight:700;color:#F26522;margin-bottom:6px">🤖 AI สรุปและแนะนำ</div><div style="font-size:15px;color:#333;line-height:1.7">${lines(aiText)}</div></div></td></tr>`:''}
+${text?`<tr><td style="padding:16px 28px 4px;font-size:15px;color:#333;line-height:1.8">${lines(text)}</td></tr>`:''}
+${people&&people.length?sec('👥 งานรายคน',`<table width="100%" cellpadding="8" cellspacing="0" style="font-size:14px;border-collapse:collapse"><tr style="background:#111;color:#fff"><td>ชื่อ</td><td align="center">ค้าง</td><td align="center">เลยกำหนด</td><td align="center">เสร็จ</td></tr>${people.map((p,i)=>`<tr style="border-bottom:1px solid #eee${i%2?';background:#FAFAFA':''}"><td>${escH(p.n)}</td><td align="center">${p.open}</td><td align="center"${p.late?' style="color:#D93025;font-weight:700"':''}>${p.late}</td><td align="center">${p.done}</td></tr>`).join('')}</table>`):''}
+${lateL&&lateL.length?sec('⏰ งานเลยกำหนด',`<div style="font-size:14px;line-height:1.9;color:#333">${lateL.slice(0,25).map(t=>`<span style="background:#FDECEC;color:#D93025;border-radius:6px;padding:1px 8px;font-size:12px">เลย ${lateDays(t)} วัน</span> ${escH(t.detail)} — ${escH(t.owner||'ไม่ระบุ')}`).join('<br>')}${lateL.length>25?`<br><span style="color:#888">และอีก ${lateL.length-25} งาน</span>`:''}</div>`):''}
+<tr><td align="center" style="padding:24px 28px"><a href="${WEB}" style="display:inline-block;background:#F26522;color:#111;font-weight:700;text-decoration:none;padding:12px 28px;border-radius:10px">เปิด Team Command Center →</a></td></tr>
+<tr><td style="background:#F5F5F5;padding:14px 28px;font-size:12px;color:#888;text-align:center">ส่งอัตโนมัติจาก Team Command Center · ตั้งค่าการแจ้งเตือนได้ที่ Dev Tool › ตั้งเวลาแจ้งเตือน</td></tr>
+</table></td></tr></table></body></html>`}
 async function discord(msg){const h=S('discordWebhook');if(!h)return;await fetch(h,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:msg.slice(0,1900)})})}
 const ICON={'สรุปเช้า':'☀️','สรุปเย็น':'🌙','สรุปสัปดาห์':'📊','รายงานเดือน':'📅','เตือนงานเลยกำหนด':'⏰','ข้อความกำหนดเอง':'📣'};
 const dayOK=d=>({'ทุกวัน':true,'จันทร์–ศุกร์':dow>=1&&dow<=5,'ทุกอาทิตย์':dow===0,'ทุกจันทร์':dow===1,'ทุกอังคาร':dow===2,'ทุกพุธ':dow===3,'ทุกพฤหัส':dow===4,'ทุกศุกร์':dow===5,'ทุกเสาร์':dow===6,'วันที่ 1 ทุกเดือน':dom===1})[d];
@@ -55,14 +74,19 @@ for(let i=0;i<schR.length;i++){const r=schR[i];if(!r[0])continue;const row=i+3,n
  const due=r[6]==='เปิด'&&dayOK(r[2])&&lag>=0&&lag<180&&!(last.slice(0,10)===today&&last.slice(11,16)>=at);
  if(!now&&!due)continue;
  try{const kind=r[1],ch=String(r[4]||''),rc=String(r[5]||''),extra=r[7]||'';const st=stats(kind);
-  const title=`${ICON[kind]||'🔔'} ${r[0]} ${today}${now?' (ทดสอบ)':''}`;
-  let body;if(kind==='ข้อความกำหนดเอง')body=extra||'(ไม่มีข้อความ)';else if(kind==='เตือนงานเลยกำหนด')body=late.length?late.slice(0,40).map(t=>`• ${t.detail} — ${t.owner||'ไม่ระบุ'} (ครบ ${t.due})`).join('\n'):'ไม่มีงานเลยกำหนด 👍';else body=await ai(st,extra);
+  const icon=ICON[kind]||'🔔',title=`${icon} ${r[0]} ${today}${now?' (ทดสอบ)':''}`,isRep=!['ข้อความกำหนดเอง','เตือนงานเลยกำหนด'].includes(kind);
+  const aiText=isRep?await ai(st,extra):null;
+  const body=kind==='ข้อความกำหนดเอง'?(extra||'(ไม่มีข้อความ)'):kind==='เตือนงานเลยกำหนด'?(late.length?late.slice(0,40).map(t=>`• ${t.detail} — ${t.owner||'ไม่ระบุ'} (ครบ ${t.due})`).join('\n'):'ไม่มีงานเลยกำหนด 👍'):[aiText,plain(st)].filter(Boolean).join('\n\n');
+  const base={icon,name:r[0],kind,test:now};
+  const H=o=>emailHTML({...base,...o});
   const em=n=>(team.find(p=>p.nick===n)||{}).email;
   if(/อีเมล/.test(ch)){
-   if(rc==='เจ้าของงาน'){for(const p of active){if(!p.email)continue;const mine=open.filter(t=>t.owner===p.nick);if(!mine.length&&kind==='เตือนงานเลยกำหนด')continue;
-     const ml=late.filter(t=>t.owner===p.nick);const b=(kind==='เตือนงานเลยกำหนด'?'':body+'\n\n')+`งานของ ${p.nick}: ค้าง ${mine.length}${ml.length?' · เลยกำหนด '+ml.length:''}\n`+mine.slice(0,20).map(t=>`• ${t.detail}${t.due?' (ครบ '+t.due+')':''}${t.due&&t.due<today?' ⚠️':''}`).join('\n');
-     sent+=await mail([p.email],title,b)}}
-   else{const to=rc==='ทั้งทีม'?active.map(p=>p.email):rc==='Manager + Admin'?mgrEmails:rc.replace(/^รายคน:\s*/,'').split(/\s*,\s*/).map(n=>n.includes('@')?n:em(n));sent+=await mail([...new Set(to.filter(Boolean))],title,body)}}
+   if(rc==='เจ้าของงาน'){for(const p of active){if(!p.email)continue;const mine=open.filter(t=>t.owner===p.nick),ml=late.filter(t=>t.owner===p.nick);if(!mine.length&&kind==='เตือนงานเลยกำหนด')continue;
+     const me=st.perPerson.find(x=>x.n===p.nick);const txt=`งานของ ${p.nick}: ค้าง ${mine.length}${ml.length?' · เลยกำหนด '+ml.length:''}\n`+mine.slice(0,20).map(t=>`• ${t.detail}${t.due?' (ครบ '+t.due+')':''}`).join('\n');
+     sent+=await mail([p.email],title,(kind==='เตือนงานเลยกำหนด'?'':body+'\n\n')+txt,H(kind==='เตือนงานเลยกำหนด'?{lateL:ml,text:mine.length?'':'ไม่มีงานค้าง 👍'}:{st,aiText,people:me?[me]:[],lateL:ml,text:kind==='ข้อความกำหนดเอง'?body:''}))}}
+   else{const to=rc==='ทั้งทีม'?active.map(p=>p.email):rc==='Manager + Admin'?mgrEmails:rc.replace(/^รายคน:\s*/,'').split(/\s*,\s*/).map(n=>n.includes('@')?n:em(n));
+    const html=kind==='ข้อความกำหนดเอง'?H({text:body}):kind==='เตือนงานเลยกำหนด'?H({lateL:late,text:late.length?'':'ไม่มีงานเลยกำหนด 👍'}):H({st,aiText,people:st.perPerson.filter(p=>p.open||p.late||p.done),lateL:late});
+    sent+=await mail([...new Set(to.filter(Boolean))],title,body,html)}}
   if(/Discord/.test(ch))await discord(`**${title}**\n${body}`);
   upd.push({range:`'Schedules'!I${row}:J${row}`,values:[['',qs]]});console.log('ส่งแล้ว',r[0])}
  catch(e){console.log('ส่งไม่สำเร็จ',r[0],e.message);upd.push({range:`'Schedules'!K${row}`,values:[['ส่งไม่สำเร็จ '+stamp+': '+String(e.message).slice(0,150)]]})}}
