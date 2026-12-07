@@ -1,0 +1,34 @@
+name: แจ้งเตือนอัตโนมัติ
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: notify
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --no-save nodemailer@6
+      - run: node scripts/notify.mjs
+        env:
+          GCP_SA_JSON: ${{ secrets.GCP_SA_JSON }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+      # กันไม่ให้ GitHub ปิดตัวตั้งเวลาเอง (repo ไม่มีความเคลื่อนไหว 60 วัน): commit เล็ก ๆ ทุกวันที่ 1
+      - name: keepalive
+        if: github.event_name == 'schedule'
+        run: |
+          if [ "$(date -u +%d%H)" = "0100" ] && [ "$(date -u +%M)" -lt 15 ]; then
+            date -u > .keepalive
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .keepalive && git commit -m "keepalive" && git push || true
+          fi
