@@ -118,10 +118,10 @@ aside{overflow-x:hidden;overflow-y:auto;scrollbar-width:none}aside::-webkit-scro
 /* ===== Backend: Google Sheets API ตรงจากเบราว์เซอร์ (ไม่ใช้ Apps Script) ===== */
 const CFG={clientId:'730724941237-bckstjba2u8lgncckjejuopme8c959vu.apps.googleusercontent.com',sheetId:'1tnVRdBpljvghiGTUfnCkf_ufjOCiNDv9qNy08NJwivI',files:{people:'1FAHI2iRnEmFo_hqjKFphRXPnRV_BBJ0pob1ak-WhrdE',sys:'1oA3Abc294S87Aa8YNcR4jtg3IUnnYvnf0pgKfthpyMQ'},
  scope:'https://www.googleapis.com/auth/spreadsheets openid email'};
-const MODS=[["Holidays", ["วันที่", "ชื่อวันหยุด", "ประเภท", "ที่มา", "Note"]], ["AI_Plans", ["วันที่", "ผู้วิเคราะห์", "ช่วงข้อมูล", "ผลวิเคราะห์ (JSON)", "Note"]], ["Comments", ["วันที่", "รหัสงาน", "ผู้เขียน", "ข้อความ", "หัวหน้าช่วย", "Note"]], ["CheckIn", ["วันที่", "ชื่อ", "พลังงาน (1-5)", "ภาระงาน (1-5)", "สัปดาห์นี้ทำอะไร", "ติดปัญหา", "ต้องการให้ช่วย", "Note"]], ["OneOnOne", ["วันที่", "ชื่อ", "หัวข้อที่คุย", "สิ่งที่ตกลง", "ติดตามวันที่", "สถานะ", "Note"]], ["Shifts", ["วันที่", "ชื่อ", "กะ", "Note"]], ["Leave", ["วันที่เริ่ม", "วันที่สิ้นสุด", "ชื่อ", "ประเภท", "เหตุผล", "สถานะ", "Note"]], ["Handover", ["วันที่", "จากกะ", "ผู้ส่ง", "ผู้รับ", "เคสค้าง", "เรื่องต้องระวัง", "รับทราบ", "Note"]], ["Incidents", ["วันที่", "หัวข้อ", "ระดับ", "รายละเอียด", "ผู้รับผิดชอบ", "สถานะ", "ปิดเมื่อ", "สรุปหลังปิด", "Note"]], ["Announce", ["วันที่", "หัวข้อ", "ข้อความ", "ปักหมุด", "ผู้ประกาศ", "อ่านแล้ว", "Note"]], ["KB", ["หมวด", "หัวข้อ", "คำตอบ", "ใช้ไปแล้ว (ครั้ง)", "อัปเดตล่าสุด", "Note"]], ["Feedback", ["วันที่", "ประเภท", "หัวข้อ", "รายละเอียด", "จำนวนผู้เล่น", "สถานะ", "ผู้แจ้ง", "Note"]], ["Content", ["วันที่โพสต์", "ช่องทาง", "หัวข้อ", "สถานะ", "ผู้รับผิดชอบ", "Engagement", "Note"]], ["VIP", ["ชื่อผู้เล่น / ID", "ระดับ", "เรื่อง", "ผู้ดูแล", "ติดตามวันที่", "สถานะ", "Note"]], ["OKR", ["ไตรมาส", "เป้าหมาย", "ตัวชี้วัด", "เป้า", "ทำได้", "เจ้าของ", "Note"]], ["Kudos", ["วันที่", "จาก", "ถึง", "ข้อความ", "Note"]], ["Skills", ["ชื่อ", "ทักษะ", "ระดับ (1-5)", "สอนคนอื่นได้", "Note"]], ["Workload", ["ประเภทงาน", "นาทีต่อชิ้น", "จำนวนต่อเดือน", "Note"]], ["Users", ["อีเมล", "ชื่อเล่น", "สิทธิ์ (Manager/Admin/Staff)", "สถานะ (Active/ปิด)", "เข้าล่าสุด", "Note"]], ["Settings", ["คีย์", "ค่า", "Note"]], ["Permissions", ["คีย์", "ชนิด (menu/action)", "เปิดใช้", "Manager", "Admin", "Staff", "Note"]], ["Log", ["เวลา", "ผู้ใช้", "การกระทำ", "ชีท", "แถว", "รายละเอียด", "Note"]], ["Courses", ["รหัส", "ชื่อคอร์ส", "แหล่ง", "ลิงก์", "หมวด", "ภาษา", "ระดับ", "ฟรีแบบไหน", "สถานะ", "ตรวจลิงก์ล่าสุด", "Note"]], ["Training_Plans", ["วันที่เสนอ", "ชื่อ", "รหัสคอร์ส", "ชื่อคอร์ส", "ลิงก์", "ทักษะที่พัฒนา", "เหตุผล (AI)", "สถานะ", "กำหนดเสร็จ", "ความคืบหน้า (%)", "ผู้อนุมัติ", "ใบประกาศ", "Note"]]];
+const MODS=[["Holidays", ["วันที่", "ชื่อวันหยุด", "ประเภท", "ที่มา", "Note"]], ["AI_Plans", ["วันที่", "ผู้วิเคราะห์", "ช่วงข้อมูล", "ผลวิเคราะห์ (JSON)", "Note"]], ["Comments", ["วันที่", "รหัสงาน", "ผู้เขียน", "ข้อความ", "หัวหน้าช่วย", "Note"]], ["CheckIn", ["วันที่", "ชื่อ", "พลังงาน (1-5)", "ภาระงาน (1-5)", "สัปดาห์นี้ทำอะไร", "ติดปัญหา", "ต้องการให้ช่วย", "Note"]], ["OneOnOne", ["วันที่", "ชื่อ", "หัวข้อที่คุย", "สิ่งที่ตกลง", "ติดตามวันที่", "สถานะ", "Note"]], ["Shifts", ["วันที่", "ชื่อ", "กะ", "Note"]], ["Leave", ["วันที่เริ่ม", "วันที่สิ้นสุด", "ชื่อ", "ประเภท", "เหตุผล", "สถานะ", "Note"]], ["Handover", ["วันที่", "จากกะ", "ผู้ส่ง", "ผู้รับ", "เคสค้าง", "เรื่องต้องระวัง", "รับทราบ", "Note"]], ["Incidents", ["วันที่", "หัวข้อ", "ระดับ", "รายละเอียด", "ผู้รับผิดชอบ", "สถานะ", "ปิดเมื่อ", "สรุปหลังปิด", "Note"]], ["Announce", ["วันที่", "หัวข้อ", "ข้อความ", "ปักหมุด", "ผู้ประกาศ", "อ่านแล้ว", "Note"]], ["KB", ["หมวด", "หัวข้อ", "คำตอบ", "ใช้ไปแล้ว (ครั้ง)", "อัปเดตล่าสุด", "Note"]], ["Feedback", ["วันที่", "ประเภท", "หัวข้อ", "รายละเอียด", "จำนวนผู้เล่น", "สถานะ", "ผู้แจ้ง", "Note"]], ["Content", ["วันที่โพสต์", "ช่องทาง", "หัวข้อ", "สถานะ", "ผู้รับผิดชอบ", "Engagement", "Note"]], ["VIP", ["ชื่อผู้เล่น / ID", "ระดับ", "เรื่อง", "ผู้ดูแล", "ติดตามวันที่", "สถานะ", "Note"]], ["OKR", ["ไตรมาส", "เป้าหมาย", "ตัวชี้วัด", "เป้า", "ทำได้", "เจ้าของ", "Note"]], ["Kudos", ["วันที่", "จาก", "ถึง", "ข้อความ", "Note"]], ["Skills", ["ชื่อ", "ทักษะ", "ระดับ (1-5)", "สอนคนอื่นได้", "Note"]], ["Workload", ["ประเภทงาน", "นาทีต่อชิ้น", "จำนวนต่อเดือน", "Note"]], ["Users", ["อีเมล", "ชื่อเล่น", "สิทธิ์ (Manager/Admin/Staff)", "สถานะ (Active/ปิด)", "เข้าล่าสุด", "Note"]], ["Settings", ["คีย์", "ค่า", "Note"]], ["Permissions", ["คีย์", "ชนิด (menu/action)", "เปิดใช้", "Manager", "Admin", "Staff", "Note"]], ["Log", ["เวลา", "ผู้ใช้", "การกระทำ", "ชีท", "แถว", "รายละเอียด", "Note"]], ["Courses", ["รหัส", "ชื่อคอร์ส", "แหล่ง", "ลิงก์", "หมวด", "ภาษา", "ระดับ", "ฟรีแบบไหน", "สถานะ", "ตรวจลิงก์ล่าสุด", "Note"]], ["Schedules", ["ชื่อ", "ชนิด", "วัน", "เวลา", "ช่องทาง", "ผู้รับ", "เปิด", "ข้อความ", "ส่งทันที", "ส่งล่าสุด", "Note"]], ["Training_Plans", ["วันที่เสนอ", "ชื่อ", "รหัสคอร์ส", "ชื่อคอร์ส", "ลิงก์", "ทักษะที่พัฒนา", "เหตุผล (AI)", "สถานะ", "กำหนดเสร็จ", "ความคืบหน้า (%)", "ผู้อนุมัติ", "ใบประกาศ", "Note"]]];
 const TCOLS=['date','team','type','detail','owner','priority','due','status','done','late','id','note'];const newId=()=>'T'+new Date(Date.now()+7*36e5).toISOString().slice(2,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
 let TOKEN=null,EMAIL='',_tc=null,TEXP=0;
-const FMAP={Skills:'people',Courses:'people',Training_Plans:'people',AI_Plans:'people',Users:'sys',Settings:'sys',Permissions:'sys',Log:'sys','Change Log':'sys'};
+const FMAP={Skills:'people',Courses:'people',Training_Plans:'people',AI_Plans:'people',Schedules:'sys',Users:'sys',Settings:'sys',Permissions:'sys',Log:'sys','Change Log':'sys'};
 const SA=f=>'https://sheets.googleapis.com/v4/spreadsheets/'+(f?CFG.files[f]:CFG.sheetId);const SAPI=SA();
 const fOf=rg=>FMAP[(String(rg).match(/^'([^']+)'/)||[])[1]]||'';
 function login(prompt){return new Promise((ok,no)=>{_tc=_tc||google.accounts.oauth2.initTokenClient({client_id:CFG.clientId,scope:CFG.scope,callback:()=>{}});
@@ -325,7 +325,7 @@ log:['ประวัติว่าใครแก้อะไร เมื่�
 set:['ตั้งค่าส่วนตัว ธีมสี โหมดกลางวัน/กลางคืน','ใช้งานสบายตาตามที่ชอบ'],
 dev:['Admin เปิด/ปิดเมนู ให้/ถอดสิทธิ์ ตั้งค่าระบบ ผูก AI API ตรวจสุขภาพระบบ','ควบคุมระบบเองได้ ไม่ต้องแก้โค้ด']};
 function helpBar(){const h=HELP[V];if(!h||localStorage.getItem('tc-nohelp'))return;const d=document.createElement('div');d.className='hlp';d.innerHTML=`<div><b>ทำอะไร</b> ${h[0]}</div><div><b>ได้อะไร</b> ${h[1]}</div><button onclick="localStorage.setItem('tc-nohelp',1);this.parentNode.remove()" title="ซ่อนคำอธิบาย">×</button>`;v.prepend(d)}
-function render(){if(!D)return;if(!can(V))V='dash';drawSide();const f=VIEWS[V]||(V.startsWith('m:')?()=>modView(V.slice(2)):VIEWS.dash);v.innerHTML='';f();helpBar();trBanner();aiBanner()}
+function render(){if(!D)return;if(!can(V))V='dash';drawSide();const f=VIEWS[V]||(V.startsWith('m:')?()=>modView(V.slice(2)):VIEWS.dash);v.innerHTML='';f();helpBar();trBanner();aiBanner();aiFab()}
 
 /* ---------- ตัวกรอง ---------- */
 function filters(opts){
@@ -667,7 +667,7 @@ VIEWS.set=()=>{head(`ตั้งค่า`,'ระบบดูแลเอง�
 let DEVP=null;
 VIEWS.dev=()=>{head(`Dev <span>Tool</span>`,'เปิด/ปิดเมนู ให้สิทธิ์ ถอดสิทธิ์ และตั้งค่าระบบ · เฉพาะ Admin');
  if(D.me.role!=='Admin'){v.innerHTML=empty('เฉพาะ Admin');return}
- const tab=ST.tab||'menu';const T=[['menu','เมนู'],['users','ผู้ใช้ & สิทธิ์'],['acts','สิทธิ์ละเอียด'],['cfg','ค่าระบบ'],['ai','AI'],['health','ตรวจสุขภาพระบบ']];
+ const tab=ST.tab||'menu';const T=[['menu','เมนู'],['users','ผู้ใช้ & สิทธิ์'],['acts','สิทธิ์ละเอียด'],['cfg','ค่าระบบ'],['ai','AI'],['notif','ตั้งเวลาแจ้งเตือน'],['health','ตรวจสุขภาพระบบ']];
  let h=`<div class="tabs" style="margin-bottom:14px">${T.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="ST.tab='${k}';render()">${l}</button>`).join('')}</div>`;
  const yes=(r,i,def)=>r?r.c[i]!=='ไม่':def;
  if(tab==='menu'){const items=navItems().filter(n=>n.k!=='dev');
@@ -691,6 +691,7 @@ VIEWS.dev=()=>{head(`Dev <span>Tool</span>`,'เปิด/ปิดเมนู 
   <label>รุ่นโมเดล (${ms.length} รุ่น${live?' · ดึงจากค่ายจริง':' · ใส่ Key เพื่อดึงรุ่นทั้งหมด'})<select id="aiMod" onchange="aiModC.parentNode.style.display=this.value==='_c'?'':'none'">${mOpts(ms,m)}<option value="_c" ${m&&!ms.includes(m)?'selected':''}>พิมพ์ชื่อรุ่นเอง…</option></select></label>
   <label style="${m&&!ms.includes(m)?'':'display:none'}">พิมพ์ชื่อรุ่น<input id="aiModC" value="${m&&!ms.includes(m)?esc(m):''}" placeholder="เช่น รุ่นใหม่ที่เพิ่งออก"></label></div>
   <p class="sub" style="margin-top:10px">วิธีเลือก: ⭐ สมดุล = ใช้ประจำ คุ้มสุด · 🧠 คิดลึก = วิเคราะห์ใหญ่เดือนละครั้ง (แพงกว่า) · ⚡ เร็ว = ทดสอบ/ถามสั้น · ป้ายนี้ดูจากชื่อรุ่น ถ้าไม่แน่ใจให้เลือกในกลุ่ม ★ แนะนำ · รุ่นที่มีวันที่ต่อท้าย = รุ่นล็อกเวอร์ชัน ไม่ต้องเลือก</p><div class="bar2" style="margin-top:14px"><button class="btn p" onclick="const x=aiKeyIn.value.trim();if(x){localStorage.setItem('tc-key-${p}',x);localStorage.removeItem('tc-models-${p}');ST.ml${p}=0}localStorage.setItem('tc-ai-p','${p}');localStorage.setItem(AIM,aiMod.value==='_c'?aiModC.value.trim():aiMod.value);toast('ตั้งให้ใช้ ${PROV[p].n} แล้ว');render()">บันทึก &amp; ใช้ค่ายนี้</button><button class="btn" onclick="aiTest()">ทดสอบการเชื่อมต่อ</button><button class="btn" onclick="aiModels('${p}')">↻ โหลดรุ่นล่าสุด</button><button class="btn d" onclick="if(confirm('ลบ Key ของ ${PROV[p].n} ออกจากเครื่องนี้?')){localStorage.removeItem('tc-key-${p}');${p==='openai'?"localStorage.removeItem('tc-oai');":''}render()}">ลบ Key</button></div></div>`}
+ else if(tab==='notif'){h+=schView()}
  else if(tab==='cfg'){const S=D.mods.Settings||[],get=k=>(S.find(r=>r.c[0]===k)||{c:[]}).c[1]??'';
   const F=[['wipLimit','งานค้างสูงสุดต่อคน (ใช้เตือนงานล้น)','number'],['hoursPerPersonMonth','ชั่วโมงทำงานต่อคนต่อเดือน (Man Power)','number'],['escalateDays','เลยกำหนดกี่วันถึงแจ้ง Manager','number'],['managerEmail','อีเมล Manager','email'],['discordWebhook','Discord Webhook URL (แจ้งเรื่องด่วน)','url'],['teamName','ชื่อทีมที่แสดงบนเว็บ','text'],['defaultAccent','สีธีมเริ่มต้น (orange/violet/cyan/green/pink)','text']];
   h+=`<div class="t"><div class="form">${F.map(([k,l,t])=>`<label>${l}<input type="${t}" id="cfg_${k}" value="${esc(get(k))}"></label>`).join('')}</div><div class="bar2" style="margin-top:14px"><button class="btn p" onclick="saveCfg()">บันทึกค่าระบบ</button><button class="btn" onclick="api('sendTestNotify').then(()=>toast('ส่งทดสอบ Discord แล้ว (ถ้าใส่ Webhook)'))">ทดสอบแจ้งเตือน</button></div></div>`;window._cfgF=F}
@@ -750,11 +751,12 @@ function taskForm(row){const t=row?D.tasks.find(x=>x.row===row):{date:today(),te
  <div class="form"><label class="w">รายละเอียดงาน *<input id="tD" value="${esc(t.detail)}" placeholder="เช่น ตอบเคสเติมเงินไม่เข้า #2240"></label>
  <label>ทีม<select id="tT" onchange="tY.innerHTML=(${JSON.stringify(D.lists.typesBy||{})}[this.value]||${JSON.stringify(D.lists.types)}).map(x=>'<option>'+x+'</option>').join('')">${D.lists.team.map(x=>`<option ${x===t.team?'selected':''}>${x}</option>`).join('')}</select></label>
  <label>ประเภทงาน<select id="tY">${types(t.team||D.lists.team[0]).map(x=>`<option ${x===t.type?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
- <label>ผู้รับผิดชอบ<select id="tO"><option value=""></option>${D.team.filter(p=>p.status==='Active'||p.nick===t.owner).map(p=>`<option ${p.nick===(t.owner||(!row?myNick():''))?'selected':''}>${esc(p.nick)}</option>`).join('')}</select></label>
+ <label>ผู้รับผิดชอบ ${aiKey()?`<a href="#" onclick="aiAssign();return false" style="color:#F26522">🤖 AI เสนอ</a>`:''}<select id="tO"><option value=""></option>${D.team.filter(p=>p.status==='Active'||p.nick===t.owner).map(p=>`<option ${p.nick===(t.owner||(!row?myNick():''))?'selected':''}>${esc(p.nick)}</option>`).join('')}</select></label>
  <label>ความสำคัญ<select id="tP">${D.lists.priority.map(x=>`<option ${x===t.priority?'selected':''}>${x}</option>`).join('')}</select></label>
  <label>วันที่รับงาน<input type="date" id="tA" value="${esc(t.date)}"></label><label>กำหนดส่ง<input type="date" id="tG" value="${esc(t.due)}"></label>
  <label>สถานะ<select id="tS">${D.lists.status.map(x=>`<option ${x===t.status?'selected':''}>${x}</option>`).join('')}</select></label>
  <label>งานประจำ (สร้างซ้ำ)<select id="tR"><option value="">ไม่ซ้ำ</option><option value="1">ทุกวัน</option><option value="7">ทุกสัปดาห์</option><option value="30">ทุกเดือน</option></select></label>
+ <div class="w" id="aiAs"></div>
  <label class="w">Note / ลิงก์ / Checklist (ขึ้นบรรทัดใหม่ด้วย - )<textarea id="tN">${esc(t.note)}</textarea></label></div>
  ${row?`<h3 style="margin:18px 0 8px">ความคิดเห็น &amp; ไทม์ไลน์</h3><div class="list">${comments.map(c=>`<div class="it"><div class="m">${c.c[4]==='ใช่'?'🤝 ':''}<b>${esc(c.c[2])}</b> ${esc(c.c[3])}<small>${fmtD(c.c[0])}</small></div></div>`).join('')||'<div class="sub">ยังไม่มีความคิดเห็น</div>'}</div>
  <div class="bar2" style="margin-top:8px"><input id="tC" placeholder="พิมพ์ความคิดเห็น @ชื่อ…" style="flex:1"><label class="row" style="display:flex">${isMgr()?'<input type="checkbox" id="tH" style="width:auto"> หัวหน้าช่วยแล้ว':''}</label><button class="btn s" onclick="addComment(${row})">ส่ง</button></div>`:''}`,
@@ -801,6 +803,97 @@ addEventListener('keydown',e=>{const tag=(e.target.tagName||'');if((e.ctrlKey||e
 theme();V=LS.get('tc-view','dash');head('Team Command <span>Center</span>','ทีม CS & Community');
 v.innerHTML=`<div class="t" style="max-width:460px;margin:40px auto;text-align:center"><div class="logo" style="margin:0 auto 14px;width:56px;height:56px;font-size:20px">TC</div><h2 style="margin:0 0 6px">เข้าสู่ระบบ</h2><p class="sub">ใช้บัญชี Google ที่ได้รับสิทธิ์เข้าไฟล์ทีมเท่านั้น</p><button class="btn p" id="lg" style="width:100%;padding:12px">เข้าสู่ระบบด้วย Google</button><p class="sub" id="lge"></p></div>`;
 {const sv=JSON.parse(LS.get('tc-tok','null')||'null');if(sv&&sv.t&&Date.now()<sv.x){TOKEN=sv.t;TEXP=sv.x;EMAIL=sv.e||'';head('กำลังโหลด…','');v.innerHTML='<div class="t">'+empty('กำลังโหลดข้อมูล…')+'</div>';load().catch(()=>{localStorage.removeItem('tc-tok');location.reload()})}}
+/* ===================== AI ทั้งระบบ (เสนอผู้รับงาน / แชทสั่งงาน / ตั้งเวลาแจ้งเตือน) ===================== */
+const pj=s=>{const m=String(s).replace(/```json|```/g,'').match(/\{[\s\S]*\}/);if(!m)throw new Error('AI ตอบไม่เป็นรูปแบบที่อ่านได้');return JSON.parse(m[0])};
+const actNames=()=>D.team.filter(p=>p.status==='Active').map(p=>p.nick);
+function pplStats(){return D.team.filter(p=>p.status==='Active').map(p=>{const o=D.tasks.filter(t=>t.owner===p.nick&&t.status!=='เสร็จ');
+ return{n:p.nick,team:p.team,open:o.length,late:o.filter(t=>t.due&&t.due<today()).length,urgent:o.filter(t=>/ด่วน|สูง/.test(t.priority||'')).length,skills:(D.mods.Skills||[]).filter(r=>r.c[0]===p.nick).map(r=>r.c[1]+':'+r.c[2]).join(', ')}})}
+async function aiAssign(){const det=tD.value.trim(),box=document.getElementById('aiAs');if(!det)return toast('ใส่รายละเอียดงานก่อน');if(!aiKey())return toast('ยังไม่มี API Key (Dev Tool › AI)');
+ box.innerHTML='<div class="aiw i">🤖 กำลังวิเคราะห์ว่าใครเหมาะ…</div>';
+ try{const j=pj(await llm('คุณคือผู้ช่วยหัวหน้าทีม CS/Community เลือกผู้รับงานที่เหมาะที่สุด โดยดูงานค้าง งานเลยกำหนด ทีม และทักษะ ตอบ JSON เท่านั้น: {"pick":"ชื่อเล่น","why":"เหตุผลสั้น ภาษาไทย","alts":[{"n":"ชื่อเล่น","why":"สั้น"}]} เลือกจากรายชื่อที่ให้เท่านั้น alts ไม่เกิน 2',
+  JSON.stringify({task:{detail:det,team:tT.value,type:tY.value,priority:tP.value,due:tG.value},people:pplStats()})));
+  const ok=actNames();if(!ok.includes(j.pick))throw new Error('AI เสนอชื่อที่ไม่อยู่ในทีม');const alts=(j.alts||[]).filter(a=>ok.includes(a.n)&&a.n!==j.pick).slice(0,2);
+  box.innerHTML=`<div class="aiw i">🤖 แนะนำ <b>${esc(j.pick)}</b> — ${esc(j.why||'')}${alts.length?`<br><span class="sub">ตัวเลือกอื่น: ${alts.map(a=>`<a href="#" onclick="tO.value='${esc(a.n)}';return false">${esc(a.n)}</a> (${esc(a.why||'')})`).join(' · ')}</span>`:''}
+  <div style="margin-top:8px"><button class="btn p s" onclick="tO.value='${esc(j.pick)}';document.getElementById('aiAs').innerHTML='<div class=&quot;aiw i&quot;>✓ เลือก ${esc(j.pick)} แล้ว กดบันทึกเพื่อมอบงาน</div>'">✓ ยืนยันให้ ${esc(j.pick)}</button></div></div>`}
+ catch(e){box.innerHTML=`<div class="aiw y">AI เสนอไม่สำเร็จ: ${esc(e.message||e)}</div>`}}
+
+/* ---- แชทสั่งงาน ---- */
+let CH=[],CHP=null;
+function aiFab(){let b=document.getElementById('aiFab');if(!D||!D.me){b&&b.remove();return}
+ if(!b){b=document.createElement('button');b.id='aiFab';b.title='ถาม / สั่งงาน AI';b.textContent='🤖';b.onclick=chatOpen;b.style.cssText='position:fixed;right:20px;bottom:20px;z-index:40;width:56px;height:56px;border-radius:50%;border:0;background:#F26522;font-size:26px;cursor:pointer;box-shadow:0 4px 14px #0008';document.body.appendChild(b)}}
+function chatOpen(){let p=document.getElementById('aiChat');if(p){p.remove();return}
+ p=document.createElement('div');p.id='aiChat';p.style.cssText='position:fixed;right:20px;bottom:86px;z-index:41;width:min(380px,92vw);height:min(520px,70vh);background:#1E1E1E;border:1px solid #333;border-radius:14px;display:flex;flex-direction:column;box-shadow:0 8px 30px #000a';
+ p.innerHTML=`<div style="padding:10px 14px;border-bottom:1px solid #333;display:flex;align-items:center"><b style="flex:1;color:#F26522">🤖 ผู้ช่วย AI</b><button class="btn s" onclick="CH=[];CHP=null;chatDraw()">ล้าง</button><button class="btn s" onclick="aiChat.remove()">✕</button></div>
+ <div id="chB" style="flex:1;overflow:auto;padding:10px 12px"></div>
+ <div style="display:flex;gap:6px;padding:10px;border-top:1px solid #333"><input id="chI" placeholder="เช่น มอบงานรีฟันด์ให้ไอซ์ ส่งศุกร์นี้" style="flex:1" onkeydown="if(event.key==='Enter')chatSend()"><button class="btn p s" onclick="chatSend()">ส่ง</button></div>`;
+ document.body.appendChild(p);chatDraw();setTimeout(()=>chI.focus(),30)}
+function chatDraw(){const b=document.getElementById('chB');if(!b)return;
+ b.innerHTML=(CH.length?'':`<div class="sub">ถามข้อมูลหรือสั่งงานได้เลย เช่น "ใครงานค้างเยอะสุด" "เพิ่มงานตอบเคส VIP ให้เกม ด่วน" "งาน T261207-AB12 เสร็จแล้ว"<br>ถ้าเป็นคำสั่งที่เปลี่ยนข้อมูล จะให้กดยืนยันก่อนทุกครั้ง${aiKey()?'':'<br><b>ยังไม่มี API Key ในเบราว์เซอร์นี้ (Dev Tool › AI)</b>'}</div>`)+
+ CH.map(m=>`<div style="margin:6px 0;padding:8px 11px;border-radius:10px;max-width:88%;white-space:pre-wrap;${m.r==='u'?'background:#F26522;color:#111;margin-left:auto':'background:#2a2a2a'}">${esc(m.t)}</div>`).join('')+
+ (CHP?`<div style="margin:6px 0;padding:10px;border-radius:10px;background:#2a1d14;border:1px solid #F26522"><b>จะทำดังนี้:</b><br>${CHP.map(a=>'• '+esc(actTxt(a))).join('<br>')}<div style="margin-top:8px"><button class="btn p s" onclick="chatDo()">ยืนยัน</button> <button class="btn s" onclick="CHP=null;CH.push({r:'a',t:'ยกเลิกแล้วค่ะ'});chatDraw()">ยกเลิก</button></div></div>`:'');
+ b.scrollTop=b.scrollHeight}
+function actTxt(a){if(a.do==='addTask')return`เพิ่มงาน "${a.detail}" · ${a.owner||'ยังไม่ระบุคน'}${a.due?' · ส่ง '+a.due:''}${a.priority?' · '+a.priority:''}`;
+ if(a.do==='updateTask'){const t=D.tasks.find(x=>x.id===a.id);return`แก้งาน ${a.id}${t?' "'+t.detail+'"':''}: ${['status','owner','due','priority'].filter(k=>a[k]).map(k=>({status:'สถานะ',owner:'ผู้รับผิดชอบ',due:'กำหนดส่ง',priority:'ความสำคัญ'})[k]+' → '+a[k]).join(', ')}`}return JSON.stringify(a)}
+function chatCtx(){const open=D.tasks.filter(t=>t.status!=='เสร็จ').slice(-200).map(t=>[t.id,t.detail,t.owner,t.due,t.status,t.priority,t.team]);
+ const done7=D.tasks.filter(t=>t.status==='เสร็จ'&&t.done&&dd(t.done)>=new Date(Date.now()-7*864e5)).length;
+ return{today:today(),me:myNick(),role:D.me.role,people:pplStats(),openTasks_cols:'id,detail,owner,due,status,priority,team',openTasks:open,doneLast7Days:done7,totalTasks:D.tasks.length,lists:{team:D.lists.team,types:D.lists.types,status:D.lists.status,priority:D.lists.priority}}}
+async function chatSend(){const q=chI.value.trim();if(!q)return;if(!aiKey())return toast('ยังไม่มี API Key (Dev Tool › AI)');chI.value='';CHP=null;CH.push({r:'u',t:q});CH.push({r:'a',t:'…'});chatDraw();
+ try{const hist=CH.slice(-8,-2).map(m=>(m.r==='u'?'ผู้ใช้: ':'AI: ')+m.t).join('\n');
+  const j=pj(await llm(`คุณคือผู้ช่วย AI ของระบบ Team Command Center (ทีม CS/Community) ตอบภาษาไทยสั้น สุภาพ ลงท้ายค่ะ ใช้เฉพาะข้อมูลที่ให้ ห้ามเดาตัวเลข
+ถ้าผู้ใช้สั่งเพิ่ม/แก้งาน ให้ใส่ใน actions (ระบบจะให้ผู้ใช้กดยืนยันก่อน) ถ้าแค่ถาม actions=[]
+รูปแบบ JSON เท่านั้น: {"reply":"ข้อความ","actions":[{"do":"addTask","detail":"","owner":"ชื่อเล่น","due":"YYYY-MM-DD","priority":"","team":"","type":""},{"do":"updateTask","id":"รหัสงาน","status":"","owner":"","due":"","priority":""}]}
+owner ต้องอยู่ใน people.n · status/priority/team/type ต้องอยู่ใน lists · วันที่คิดจาก today · ใส่เฉพาะช่องที่ต้องการเปลี่ยน`,
+  'ข้อมูลระบบ: '+JSON.stringify(chatCtx())+'\n\nบทสนทนาก่อนหน้า:\n'+hist+'\n\nผู้ใช้: '+q));
+  CH.pop();CH.push({r:'a',t:j.reply||'รับทราบค่ะ'});CHP=chatCheck(j.actions||[]);if(CHP&&!CHP.length)CHP=null}
+ catch(e){CH.pop();CH.push({r:'a',t:'ขออภัยค่ะ ทำไม่สำเร็จ: '+(e.message||e)})}chatDraw()}
+function chatCheck(A){const N=actNames(),L=D.lists,out=[];
+ for(const a of A.slice(0,10)){const c={do:a.do};
+  if(a.owner&&N.includes(a.owner))c.owner=a.owner;if(a.status&&L.status.includes(a.status))c.status=a.status;if(a.priority&&L.priority.includes(a.priority))c.priority=a.priority;if(isoDate(a.due))c.due=a.due;
+  if(a.do==='addTask'&&a.detail){c.detail=String(a.detail).slice(0,300);c.team=L.team.includes(a.team)?a.team:'';c.type=L.types.includes(a.type)?a.type:'';out.push(c)}
+  else if(a.do==='updateTask'&&D.tasks.some(t=>t.id===a.id)){c.id=a.id;if(c.owner||c.status||c.due||c.priority)out.push(c)}}
+ return out}
+async function chatDo(){const A=CHP;CHP=null;let n=0,skip=[];
+ for(const a of A){try{
+  if(a.do==='addTask'){await api('saveTask',{date:today(),team:a.team||(D.team.find(p=>p.nick===a.owner)||{}).team||D.lists.team[0],type:a.type||'',detail:a.detail,owner:a.owner||'',priority:a.priority||D.lists.priority.find(x=>/ปกติ/.test(x))||'',due:a.due||'',status:'ยังไม่เริ่ม',note:'สร้างจากแชท AI โดย '+myNick()});n++}
+  else{const t=D.tasks.find(x=>x.id===a.id);if(t.owner!==myNick()&&!canA('editOthers')){skip.push(a.id+' (ไม่มีสิทธิ์แก้งานคนอื่น)');continue}
+   const x={...t,row:t.row,check:t.detail};['status','owner','due','priority'].forEach(k=>{if(a[k])x[k]=a[k]});x.done=x.status==='เสร็จ'?(t.done||''):'';await api('saveTask',x);n++}}
+  catch(e){skip.push((a.id||a.detail)+' ('+(e.message||e)+')')}}
+ CH.push({r:'a',t:`ทำแล้ว ${n} รายการค่ะ`+(skip.length?'\nข้าม: '+skip.join(', '):'')});chatDraw();load(true)}
+
+/* ---- Dev Tool › ตั้งเวลาแจ้งเตือน (ชีท Schedules ในไฟล์ระบบ · GitHub Actions อ่านทุก 15 นาที) ---- */
+const SCH_T=['สรุปเช้า','สรุปเย็น','สรุปสัปดาห์','รายงานเดือน','เตือนงานเลยกำหนด','ข้อความกำหนดเอง'],
+ SCH_D=['จันทร์–ศุกร์','ทุกวัน','ทุกจันทร์','ทุกอังคาร','ทุกพุธ','ทุกพฤหัส','ทุกศุกร์','ทุกเสาร์','ทุกอาทิตย์','วันที่ 1 ทุกเดือน'],
+ SCH_C=['อีเมล','Discord','อีเมล + Discord'],SCH_R=['ทั้งทีม','Manager + Admin','เจ้าของงาน','รายคน'];
+const SCH_DEF=[['สรุปเช้า','สรุปเช้า','จันทร์–ศุกร์',"'09:00",'อีเมล + Discord','ทั้งทีม','เปิด','','','',''],['สรุปเย็น','สรุปเย็น','จันทร์–ศุกร์',"'18:00",'อีเมล + Discord','ทั้งทีม','เปิด','','','',''],
+ ['สรุปสัปดาห์','สรุปสัปดาห์','ทุกศุกร์',"'17:00",'อีเมล','Manager + Admin','เปิด','','','',''],['รายงานเดือน','รายงานเดือน','วันที่ 1 ทุกเดือน',"'09:00",'อีเมล','Manager + Admin','เปิด','','','','']];
+function schView(){const S=D.mods.Schedules||[],last=cfgGet('cronLast');
+ return`<div class="t"><div class="bar2" style="margin-bottom:10px"><h3 style="flex:1;margin:0">การแจ้งเตือนอัตโนมัติ</h3>${S.length?'':`<button class="btn s" onclick="schSeed()">ใส่ชุดเริ่มต้น 4 รายการ</button>`}<button class="btn p s" onclick="schForm()">+ เพิ่มการแจ้งเตือน</button></div>
+ <p class="sub">ระบบส่งอัตโนมัติ (GitHub Actions) ทำงานล่าสุด: <b>${last?esc(String(last)):'ยังไม่เคยทำงาน — ต้องตั้งค่า GitHub Secrets ก่อน (ดูคู่มือ)'}</b> · เวลาส่งจริงอาจช้ากว่าที่ตั้ง 5–15 นาที · ส่งจาก community.team.exe@gmail.com</p>
+ <table><thead><tr><th>สถานะ</th><th>ชื่อ</th><th>ชนิด</th><th>วัน</th><th>เวลา</th><th>ช่องทาง</th><th>ผู้รับ</th><th>ส่งล่าสุด</th><th></th></tr></thead><tbody>
+ ${S.map(r=>`<tr><td>${r.c[6]==='เปิด'?'🟢 เปิด':'⚪ ปิด'}</td><td>${esc(r.c[0])}</td><td>${esc(r.c[1])}</td><td>${esc(r.c[2])}</td><td>${esc(typeof r.c[3]==='number'?serT(r.c[3]).slice(11):String(r.c[3]))}</td><td>${esc(r.c[4])}</td><td>${esc(r.c[5])}</td><td class="sub">${esc(serT(r.c[9]))}${r.c[8]==='ใช่'?' · ⏳ รอส่งทดสอบ':''}</td>
+ <td style="white-space:nowrap"><button class="btn s" onclick="schForm(${r.row})">แก้</button> <button class="btn s" onclick="schTest(${r.row})">ทดสอบส่ง</button> <button class="btn s" onclick="schToggle(${r.row})">${r.c[6]==='เปิด'?'ปิด':'เปิด'}</button> <button class="btn d s" onclick="schDel(${r.row})">ลบ</button></td></tr>`).join('')||'<tr><td colspan="9" class="sub">ยังไม่มีการแจ้งเตือน</td></tr>'}</tbody></table></div>`}
+const schRow=row=>(D.mods.Schedules||[]).find(r=>r.row===row);
+async function schPut(row,c,msg){try{await api('saveMod','Schedules',row||null,c.map(x=>x==null?'':x));toast(msg||'บันทึกแล้ว');load(true)}catch(e){toast('บันทึกไม่สำเร็จ: '+(e.message||e))}}
+async function schSeed(){try{await api('addRows','Schedules',SCH_DEF);toast('ใส่ชุดเริ่มต้นแล้ว');load(true)}catch(e){toast('ไม่สำเร็จ: '+(e.message||e))}}
+function schTest(row){const c=[...schRow(row).c];while(c.length<11)c.push('');c[8]='ใช่';schPut(row,c,'ตั้งให้ส่งทดสอบแล้ว ระบบจะส่งภายใน ~15 นาที')}
+function schToggle(row){const c=[...schRow(row).c];while(c.length<11)c.push('');c[6]=c[6]==='เปิด'?'ปิด':'เปิด';schPut(row,c)}
+async function schDel(row){if(!confirm('ลบการแจ้งเตือน "'+schRow(row).c[0]+'" ?'))return;try{await api('deleteMod','Schedules',row);toast('ลบแล้ว');load(true)}catch(e){toast('ลบไม่สำเร็จ: '+(e.message||e))}}
+function schForm(row){const c=row?schRow(row).c:['','สรุปเช้า','จันทร์–ศุกร์',"'09:00",'อีเมล','ทั้งทีม','เปิด','','','',''];
+ const rc=String(c[5]||''),per=rc.startsWith('รายคน'),picked=per?rc.replace(/^รายคน:\s*/,'').split(/\s*,\s*/):[];
+ const sel=(id,L,v)=>`<select id="${id}">${L.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`;
+ const times=[];for(let h=0;h<24;h++)for(const m of['00','15','30','45'])times.push(String(h).padStart(2,'0')+':'+m);
+ modal(row?'แก้การแจ้งเตือน':'เพิ่มการแจ้งเตือน',`<div class="form"><label class="w">ชื่อ *<input id="sN" value="${esc(c[0])}" placeholder="เช่น สรุปเช้า"></label>
+ <label>ชนิดรายงาน${sel('sT',SCH_T,c[1])}</label><label>วันที่ส่ง${sel('sD',SCH_D,c[2])}</label><label>เวลา${sel('sH',times,String(c[3]).slice(0,5))}</label>
+ <label>ช่องทาง${sel('sC',SCH_C,c[4])}</label><label>ผู้รับ${sel('sR',SCH_R,per?'รายคน':rc)}</label>
+ <label class="w">ถ้าเลือก "รายคน" ติ๊กชื่อ<div>${D.team.filter(p=>p.status==='Active').map(p=>`<label style="display:inline-flex;gap:4px;margin-right:10px"><input type="checkbox" class="sP" value="${esc(p.nick)}" ${picked.includes(p.nick)?'checked':''} style="width:auto">${esc(p.nick)}</label>`).join('')}</div></label>
+ <label class="w">ข้อความ (สำหรับ "ข้อความกำหนดเอง" หรือคำสั่งเพิ่มเติมให้ AI)<textarea id="sM">${esc(c[7])}</textarea></label></div>
+ <p class="sub">ผู้รับทางอีเมลใช้อีเมลในชีท Team คอลัมน์ G · Manager + Admin ดูจากตำแหน่งในชีท Users</p>`,
+ `<span style="flex:1"></span><button class="btn" onclick="dlg.close()">ยกเลิก</button><button class="btn p" onclick="schSave(${row||'null'})">บันทึก</button>`)}
+function schSave(row){const n=sN.value.trim();if(!n)return toast('ใส่ชื่อก่อน');let r=sR.value;
+ if(r==='รายคน'){const p=[...document.querySelectorAll('.sP:checked')].map(x=>x.value);if(!p.length)return toast('ติ๊กชื่อผู้รับอย่างน้อย 1 คน');r='รายคน: '+p.join(', ')}
+ const o=row?[...schRow(row).c]:[];while(o.length<11)o.push('');
+ const c=[n,sT.value,sD.value,"'"+sH.value,sC.value,r,o[6]||'เปิด',sM.value.trim(),o[8],o[9],o[10]];dlg.close();schPut(row,c)}
+
 lg.onclick=async()=>{try{await login('select_account');head('กำลังโหลด…','');v.innerHTML='<div class="t">'+empty('กำลังโหลดข้อมูลจาก Google Sheets…')+'</div>';await load()}catch(e){lge.textContent='เข้าสู่ระบบไม่สำเร็จ: '+(e.message||e.error||e.type||'')}};
 
 </script>
