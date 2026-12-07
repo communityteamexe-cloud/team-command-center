@@ -88,6 +88,7 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}
 @media print{aside,.ctl,.aur,.bar2,.btn{display:none!important}.app{display:block}body{background:#fff;color:#000}.t{box-shadow:none;border-color:#ccc;background:#fff}}
 @media(prefers-reduced-motion:reduce){.aur i{animation:none}}
 body.pre .app{grid-template-columns:1fr}body.pre aside,body.pre .mb{display:none}body.pre main{margin:0 auto}body.pre .top{justify-content:center;text-align:center}body.pre .top .ctl{margin-left:0}
+aside button.addtop{justify-content:center;color:#fff;font-weight:600;background:linear-gradient(135deg,var(--a1),var(--a3));box-shadow:0 8px 22px -10px var(--a1);margin:0 0 6px}aside button.addtop:hover{color:#fff;filter:brightness(1.1)}aside .kbd{margin-left:6px;font-size:11px;padding:0 6px;border-radius:6px;background:rgba(255,255,255,.22)}
 </style></head><body class="pre">
 <script src="https://accounts.google.com/gsi/client" async></script>
 <div class="aur"><i></i><i></i></div>
@@ -254,10 +255,9 @@ function canA(k){const r=permRow('act:'+k);if(r)return r.c[3+ROLES.indexOf(D.me.
 function navItems(){return NAV.flatMap(([g,a])=>a.filter(x=>!D||can(x[0])).map(x=>x[0].startsWith('m:')?{k:x[0],i:MOD[x[0].slice(2)].i,t:MOD[x[0].slice(2)].t,g}:{k:x[0],i:x[1],t:x[2],g}))}
 function drawSide(){
  const bad={board:D.tasks.filter(late).length,'m:Incidents':(D.mods.Incidents||[]).filter(r=>r.c[5]!=='ปิดแล้ว').length,mine:D.tasks.filter(t=>t.owner===myNick()&&late(t)).length};
- side.innerHTML=`<div class="brand"><div class="logo">TC</div><div>Team Command<div class="sub">${esc(D.me.nick||D.me.email||'')} · ${D.me.role}</div></div></div>`+
+ side.innerHTML=`<div class="brand"><div class="logo">TC</div><div>Team Command<div class="sub">${esc(D.me.nick||D.me.email||'')} · ${D.me.role}</div></div></div><button class="addtop" onclick="taskForm()">${svg('plus')}<span>เพิ่มงาน</span><span class="kbd">N</span></button>`+
  NAV.map(([g,a])=>[g,a.filter(x=>can(x[0]))]).filter(([g,a])=>a.length).map(([g,a])=>`<div class="grp">${g}</div>`+a.map(x=>{const k=x[0],m=k.startsWith('m:')?MOD[k.slice(2)]:null;
-  return `<button class="${V===k?'on':''}" onclick="go('${k}')">${svg(m?m.i:x[1])}<span>${m?m.t:x[2]}</span>${bad[k]?`<span class="bd">${bad[k]}</span>`:''}</button>`}).join('')).join('')+
- `<div class="grp">ด่วน</div><button onclick="taskForm()">${svg('plus')}<span>เพิ่มงาน <span class="sub">(N)</span></span></button>`;
+  return `<button class="${V===k?'on':''}" onclick="go('${k}')">${svg(m?m.i:x[1])}<span>${m?m.t:x[2]}</span>${bad[k]?`<span class="bd">${bad[k]}</span>`:''}</button>`}).join('')).join('');
 }
 function go(k){if(D&&!can(k)){toast('ไม่มีสิทธิ์เข้าเมนูนี้');return}V=k;ST.tab='';side.classList.remove('open');render();scrollTo(0,0);LS.set('tc-view',k)}
 
