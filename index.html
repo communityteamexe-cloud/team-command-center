@@ -136,13 +136,15 @@ async function putVals(data){return gf(SAPI+'/values:batchUpdate',{method:'POST'
 const dateCols=n=>n==='Log'?[]:(MOD[n]?MOD[n].f.map((f,i)=>f[1]==='d'?i:-1).filter(i=>i>=0):[]);
 async function ensureSheets(){const meta=await gf(SAPI+'?fields=sheets.properties.title');const have=meta.sheets.map(s=>s.properties.title);
  const miss=MODS.filter(([n])=>!have.includes(n));if(!miss.length)return;
- await gf(SAPI+':batchUpdate',{method:'POST',body:JSON.stringify({requests:miss.map(([n,h])=>({addSheet:{properties:{title:n,gridProperties:{rowCount:500,columnCount:h.length,frozenRowCount:2},tabColorStyle:{rgbColor:{red:.95,green:.4,blue:.13}}}}}))})});
+ await gf(SAPI+':batchUpdate',{method:'POST',body:JSON.stringify({requests:miss.map(([n,h])=>({addSheet:{properties:{title:n,gridProperties:{rowCount:500,columnCount:h.length,frozenRowCount:2},tabColorStyle:{rgbColor:{red:.118,green:.118,blue:.118}}}}}))})});
  await putVals(miss.map(([n,h])=>({range:`'${n}'!A1`,values:[[n],h]})));
- const m2=await gf(SAPI+'?fields=sheets.properties');const ids=m2.sheets.filter(s=>miss.some(([n])=>n===s.properties.title)).map(s=>s.properties.sheetId);
- await gf(SAPI+':batchUpdate',{method:'POST',body:JSON.stringify({requests:ids.flatMap(id=>[
-  {repeatCell:{range:{sheetId:id,startRowIndex:0,endRowIndex:500},cell:{userEnteredFormat:{textFormat:{fontFamily:'Sarabun'}}},fields:'userEnteredFormat.textFormat.fontFamily'}},
-  {repeatCell:{range:{sheetId:id,startRowIndex:1,endRowIndex:2},cell:{userEnteredFormat:{backgroundColor:{red:.165,green:.165,blue:.165},textFormat:{bold:true,fontFamily:'Sarabun',foregroundColor:{red:1,green:1,blue:1}}}},fields:'userEnteredFormat.backgroundColor,userEnteredFormat.textFormat'}},
-  {repeatCell:{range:{sheetId:id,startRowIndex:0,endRowIndex:1,startColumnIndex:0,endColumnIndex:1},cell:{userEnteredFormat:{textFormat:{bold:true,fontSize:14,fontFamily:'Sarabun',foregroundColor:{red:.95,green:.4,blue:.13}}}},fields:'userEnteredFormat.textFormat'}}])})});
+ const m2=await gf(SAPI+'?fields=sheets.properties');const ps=m2.sheets.map(s=>s.properties);const tid=(ps.find(p=>p.title==='Tasks')||{}).sheetId;const sh=ps.filter(p=>miss.some(([n])=>n===p.title));
+ await gf(SAPI+':batchUpdate',{method:'POST',body:JSON.stringify({requests:sh.flatMap(p=>{const id=p.sheetId,w=p.gridProperties.columnCount;return[
+  ...(tid!=null?[{copyPaste:{source:{sheetId:tid,startRowIndex:0,endRowIndex:500,startColumnIndex:0,endColumnIndex:w},destination:{sheetId:id,startRowIndex:0,endRowIndex:500,startColumnIndex:0,endColumnIndex:w},pasteType:'PASTE_FORMAT'}}]:[]),
+  {updateDimensionProperties:{range:{sheetId:id,dimension:'ROWS',startIndex:0,endIndex:1},properties:{pixelSize:40},fields:'pixelSize'}},
+  {updateDimensionProperties:{range:{sheetId:id,dimension:'ROWS',startIndex:1,endIndex:2},properties:{pixelSize:32},fields:'pixelSize'}},
+  {updateDimensionProperties:{range:{sheetId:id,dimension:'COLUMNS',startIndex:0,endIndex:w},properties:{pixelSize:140},fields:'pixelSize'}},
+  {updateSheetProperties:{properties:{sheetId:id,tabColorStyle:{rgbColor:{red:.118,green:.118,blue:.118}}},fields:'tabColorStyle'}}]})})});
  if(miss.some(([n])=>n==='Settings'))await putVals([{range:"'Settings'!A3",values:[['managerEmail',''],['discordWebhook',''],['wipLimit','5'],['escalateDays','2'],['hoursPerPersonMonth','160']]}])}
 let _ensured=false;
 const BE={
