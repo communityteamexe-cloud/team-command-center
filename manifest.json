@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "Team Command Center",
-  "short_name": "TCC",
+  "short_name": "ทีมวันนี้",
   "description": "ติดตามงานทีม CS และ Community",
   "lang": "th",
   "start_url": "./",

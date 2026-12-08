@@ -90,6 +90,14 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}
 @media(prefers-reduced-motion:reduce){.aur i{animation:none}}
 body.pre .app{grid-template-columns:1fr}body.pre aside,body.pre .mb{display:none}body.pre main{margin:0 auto}body.pre .top{justify-content:center;text-align:center}body.pre .top .ctl{margin-left:0}
 aside button.addtop{justify-content:center;color:#fff;font-weight:600;background:linear-gradient(135deg,var(--a1),var(--a3));box-shadow:0 8px 22px -10px var(--a1);margin:0 0 6px}aside button.addtop:hover{color:#fff;filter:brightness(1.1)}aside .kbd{margin-left:6px;font-size:11px;padding:0 6px;border-radius:6px;background:rgba(255,255,255,.22)}
+#mini{position:fixed;inset:0;z-index:40;overflow:auto;padding:22px 16px 90px;background:linear-gradient(180deg,#fdf2f8,#f3efff);color:#2a2340;font-size:14px}
+[data-mode=dark] #mini{background:linear-gradient(180deg,#1b1424,#120f1c);color:#eee}
+#mini .hi{display:flex;align-items:center;gap:10px;margin-bottom:14px}#mini .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+#mini small{color:#8a7fa3;font-size:12px;display:block}#mini .st3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+#mini .st,#mini .cd{background:var(--card,#fff);border-radius:16px;box-shadow:0 2px 8px #8b5cf61a}#mini .st{padding:10px 6px;text-align:center}#mini .st b{display:block;font-size:26px}#mini .st span{font-size:11px;color:#8a7fa3}
+#mini .cd{padding:12px 14px;margin-bottom:10px}#mini h4{margin:0 0 6px;font-size:14px}#mini .tr{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-top:1px solid rgba(128,128,128,.15);font-size:13px}#mini .tr:first-of-type{border-top:0}
+#mini .ch{font-size:11px;padding:2px 9px;border-radius:9px;white-space:nowrap}.ch.r{background:#fde8e8;color:#d93025}.ch.o{background:#fff1e0;color:#d97706}.ch.g{background:#e6f6ec;color:#15803d}
+#mini .bt{position:fixed;left:16px;right:16px;bottom:16px;display:flex;gap:8px}#mini .bt button{flex:1;padding:12px;border-radius:14px;border:0;font:inherit;font-weight:600}
 .sw{position:relative;display:inline-block;width:40px;height:22px;cursor:pointer}.sw input{opacity:0;width:0;height:0;position:absolute}.sw i{position:absolute;inset:0;border-radius:22px;background:rgba(128,128,128,.35);transition:.2s}.sw i:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s}.sw input:checked+i{background:linear-gradient(135deg,var(--a1),var(--a3))}.sw input:checked+i:before{transform:translateX(18px)}
 aside{overflow-x:hidden;overflow-y:auto;scrollbar-width:none}aside::-webkit-scrollbar{display:none}aside button{padding:5px 10px;font-size:13px;white-space:nowrap;min-width:0}aside button span{overflow:hidden;text-overflow:ellipsis}
 .hlp{position:relative;display:grid;gap:4px;padding:10px 38px 10px 14px;margin:0 0 14px;border:1px solid var(--line);border-left:3px solid var(--a1);border-radius:12px;background:var(--gl);font-size:13px;color:var(--sub)}.hlp b{color:var(--tx);margin-right:6px}.hlp button{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--sub);font-size:18px;cursor:pointer}
@@ -132,7 +140,19 @@ function sumData(){if(!D)return null;const op=D.tasks.filter(t=>t.status!=='เ�
  return{open:String(op.length),late:String(lt.length),today:String(op.filter(t=>t.due===today()).length),mine:String(me.length),mineLate:String(me.filter(late).length),
  lateList:lt.sort((a,b)=>lateDays(b)-lateDays(a)).slice(0,3).map(t=>({t:String(t.detail||t.type||'').slice(0,40)+' — เลย '+lateDays(t)+' วัน'+(t.owner?' · '+t.owner:'')})),
  at:new Date().toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}}
-function sumPush(){const s=sumData();if(!s)return;try{navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({type:'widget-data',data:s})}catch(e){}if(PIPW)pipDraw()}
+function miniDraw(){let m=document.getElementById('mini');if(!MOB||ST.full||!D){m&&m.remove();return}
+ if(!m){m=document.createElement('div');m.id='mini';document.body.appendChild(m)}
+ const td=today(),T=D.tasks,op=T.filter(t=>t.status!=='เสร็จ'),nk=myNick(),hr=new Date().getHours();
+ const dueT=T.filter(t=>t.due===td||t.done===td).length,doneT=T.filter(t=>t.done===td).length,lt=op.filter(late);
+ const chip=t=>late(t)?`<span class="ch r">เลย ${lateDays(t)} วัน</span>`:t.due===td?'<span class="ch o">วันนี้</span>':t.due?`<span class="ch g">${new Date(t.due+'T00:00').toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'})}</span>`:'';
+ const mine=op.filter(t=>t.owner===nk).sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9'))).slice(0,6);
+ const by={};lt.forEach(t=>{const o=t.owner||'ไม่ระบุ';by[o]=(by[o]||0)+1});const mg=['Admin','Manager'].includes(D.me.role);
+ m.innerHTML=`<div class="hi"><div class="av">${esc(String(nk||'?').slice(0,1))}</div><div><b>${hr<12?'อรุณสวัสดิ์':hr<17?'สวัสดีค่ะ':'สวัสดีตอนเย็น'} ${esc(nk||'')} ${hr<17?'☀️':'🌙'}</b><small onclick="load(true)">อัปเดต ${new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} · แตะเพื่อรีเฟรช</small></div></div>
+ <div class="st3"><div class="st"><b style="color:#8b5cf6">${dueT}</b><span>งานวันนี้</span></div><div class="st"><b style="color:#d93025">${lt.length}</b><span>เลยกำหนด</span></div><div class="st"><b style="color:#15803d">${doneT}</b><span>เสร็จวันนี้</span></div></div>
+ <div class="cd"><h4>📌 งานของฉัน</h4>${mine.map(t=>`<div class="tr"><span>${esc(String(t.detail||t.type||'').slice(0,40))}</span>${chip(t)}</div>`).join('')||'<small>ไม่มีงานค้าง 🎉</small>'}</div>
+ ${mg?`<div class="cd"><h4>🔥 เลยกำหนดในทีม</h4>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([o,n])=>`<div class="tr"><span>${esc(o)}</span><span class="ch r">${n} งาน</span></div>`).join('')||'<small>ไม่มีงานเลยกำหนด 🎉</small>'}</div>`:''}
+ <div class="bt"><button style="background:#fff;color:#6b21a8" onclick="ST.full=1;miniDraw()">เปิดเว็บเต็ม</button><button style="background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff" onclick="taskForm()">+ เพิ่มงาน</button></div>`}
+function sumPush(){try{if(D&&navigator.setAppBadge){const n=D.tasks.filter(late).length;n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}const s=sumData();if(!s)return;try{navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({type:'widget-data',data:s})}catch(e){}if(PIPW)pipDraw()}
 async function pipOpen(){if(PIPW){PIPW.focus();return}try{PIPW=await documentPictureInPicture.requestWindow({width:320,height:250})}catch(e){toast('เปิดหน้าต่างลอยไม่ได้: '+e.message);return}
  PIPW.document.head.innerHTML='<meta charset="utf-8"><title>TCC</title><style>body{margin:0;background:#05060a;color:#F2F3F7;font:14px/1.5 Anuphan,Tahoma,sans-serif;padding:12px}.k{color:#F26522;font-weight:700;font-size:12px;letter-spacing:.5px}.st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.st div{background:#151722;border-radius:10px;padding:8px 4px;text-align:center}.st b{display:block;font-size:26px;line-height:1.1}.st span{font-size:12px;color:#8B90A3}.li{font-size:12.5px;color:#ccc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s{font-size:11.5px;color:#8B90A3}button{background:#F26522;color:#111;border:0;border-radius:8px;font:inherit;font-weight:700;padding:5px 12px;cursor:pointer;margin-top:6px}</style>';
  PIPW.addEventListener('pagehide',()=>{PIPW=null});pipDraw()}
@@ -351,7 +371,7 @@ log:['ประวัติว่าใครแก้อะไร เมื่�
 set:['ตั้งค่าส่วนตัว ธีมสี โหมดกลางวัน/กลางคืน','ใช้งานสบายตาตามที่ชอบ'],
 dev:['Admin เปิด/ปิดเมนู ให้/ถอดสิทธิ์ ตั้งค่าระบบ ผูก AI API ตรวจสุขภาพระบบ','ควบคุมระบบเองได้ ไม่ต้องแก้โค้ด']};
 function helpBar(){const h=HELP[V];if(!h||localStorage.getItem('tc-nohelp'))return;const d=document.createElement('div');d.className='hlp';d.innerHTML=`<div><b>ทำอะไร</b> ${h[0]}</div><div><b>ได้อะไร</b> ${h[1]}</div><button onclick="localStorage.setItem('tc-nohelp',1);this.parentNode.remove()" title="ซ่อนคำอธิบาย">×</button>`;v.prepend(d)}
-function render(){if(!D)return;if(!can(V))V='dash';drawSide();const f=VIEWS[V]||(V.startsWith('m:')?()=>modView(V.slice(2)):VIEWS.dash);v.innerHTML='';f();helpBar();trBanner();aiBanner();aiFab()}
+function render(){if(!D)return;if(!can(V))V='dash';drawSide();const f=VIEWS[V]||(V.startsWith('m:')?()=>modView(V.slice(2)):VIEWS.dash);v.innerHTML='';f();helpBar();trBanner();aiBanner();aiFab();miniDraw()}
 
 /* ---------- ตัวกรอง ---------- */
 function filters(opts){
