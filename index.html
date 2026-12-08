@@ -148,7 +148,9 @@ let TOKEN=null,EMAIL='',_tc=null,TEXP=0;
 const FMAP={Skills:'people',Courses:'people',Training_Plans:'people',AI_Plans:'people',Schedules:'sys',Users:'sys',Settings:'sys',Permissions:'sys',Log:'sys','Change Log':'sys'};
 const SA=f=>'https://sheets.googleapis.com/v4/spreadsheets/'+(f?CFG.files[f]:CFG.sheetId);const SAPI=SA();
 const fOf=rg=>FMAP[(String(rg).match(/^'([^']+)'/)||[])[1]]||'';
-function login(prompt){return new Promise((ok,no)=>{_tc=_tc||google.accounts.oauth2.initTokenClient({client_id:CFG.clientId,scope:CFG.scope,callback:()=>{}});
+const MOB=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+function loginRedirect(prompt){const u=location.origin+location.pathname;location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:CFG.clientId,redirect_uri:u,response_type:'token',scope:CFG.scope,include_granted_scopes:'true',prompt:prompt||'',...(EMAIL?{login_hint:EMAIL}:{})});return new Promise(()=>{})}
+function login(prompt){if(MOB)return loginRedirect(prompt);return new Promise((ok,no)=>{_tc=_tc||google.accounts.oauth2.initTokenClient({client_id:CFG.clientId,scope:CFG.scope,callback:()=>{}});
  _tc.callback=r=>{if(r.error)return no(r);TOKEN=r.access_token;TEXP=Date.now()+(r.expires_in-120)*1000;saveTok();ok()};_tc.error_callback=no;_tc.requestAccessToken({prompt:prompt||'',login_hint:EMAIL||undefined})})}
 function saveTok(){LS.set('tc-tok',JSON.stringify({t:TOKEN,x:TEXP,e:EMAIL}))}
 function logout(){try{google.accounts.oauth2.revoke(TOKEN,()=>{})}catch(e){}localStorage.removeItem('tc-tok');location.reload()}
@@ -827,6 +829,8 @@ addEventListener('keydown',e=>{const tag=(e.target.tagName||'');if((e.ctrlKey||e
 /* ---------- เริ่ม ---------- */
 theme();V=LS.get('tc-view','dash');head('Team Command <span>Center</span>','ทีม CS & Community');
 v.innerHTML=`<div class="t" style="max-width:460px;margin:40px auto;text-align:center"><div class="logo" style="margin:0 auto 14px;width:56px;height:56px;font-size:20px">TC</div><h2 style="margin:0 0 6px">เข้าสู่ระบบ</h2><p class="sub">ใช้บัญชี Google ที่ได้รับสิทธิ์เข้าไฟล์ทีมเท่านั้น</p><button class="btn p" id="lg" style="width:100%;padding:12px">เข้าสู่ระบบด้วย Google</button><p class="sub" id="lge"></p></div>`;
+if(/access_token=/.test(location.hash)){const q=new URLSearchParams(location.hash.slice(1));LS.set('tc-tok',JSON.stringify({t:q.get('access_token'),x:Date.now()+((+q.get('expires_in')||3600)-120)*1000,e:''}));history.replaceState(null,'',location.pathname)}
+else if(/error=/.test(location.hash)){history.replaceState(null,'',location.pathname)}
 {const sv=JSON.parse(LS.get('tc-tok','null')||'null');if(sv&&sv.t&&Date.now()<sv.x){TOKEN=sv.t;TEXP=sv.x;EMAIL=sv.e||'';head('กำลังโหลด…','');v.innerHTML='<div class="t">'+empty('กำลังโหลดข้อมูล…')+'</div>';load().catch(()=>{localStorage.removeItem('tc-tok');location.reload()})}}
 /* ===================== AI ทั้งระบบ (เสนอผู้รับงาน / แชทสั่งงาน / ตั้งเวลาแจ้งเตือน) ===================== */
 const pj=s=>{const m=String(s).replace(/```json|```/g,'').match(/\{[\s\S]*\}/);if(!m)throw new Error('AI ตอบไม่เป็นรูปแบบที่อ่านได้');return JSON.parse(m[0])};
