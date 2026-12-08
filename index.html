@@ -196,7 +196,10 @@ function login(prompt){if(MOB)return loginRedirect(prompt);return new Promise((o
  _tc.callback=r=>{if(r.error)return no(r);TOKEN=r.access_token;TEXP=Date.now()+(r.expires_in-120)*1000;saveTok();ok()};_tc.error_callback=no;_tc.requestAccessToken({prompt:prompt||'',login_hint:EMAIL||undefined})})}
 function saveTok(){LS.set('tc-tok',JSON.stringify({t:TOKEN,x:TEXP,e:EMAIL}))}
 function logout(){try{google.accounts.oauth2.revoke(TOKEN,()=>{})}catch(e){}localStorage.removeItem('tc-tok');location.reload()}
-async function renew(){try{await login('');document.getElementById('rnw')?.remove();load(true)}catch(e){if(!document.getElementById('rnw')){const b=document.createElement('div');b.id='rnw';b.className='toast';b.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:50';b.innerHTML='การเข้าระบบหมดอายุ <button class="btn p s" onclick="renew()">ต่ออายุ (คลิกเดียว)</button>';document.body.appendChild(b)}throw e}}
+function rnwShow(msg){let b=document.getElementById('rnw');if(!b){b=document.createElement('div');b.id='rnw';b.className='toast';b.style.cssText='position:fixed;bottom:78px;left:50%;transform:translateX(-50%);z-index:50';document.body.appendChild(b)}b.innerHTML=esc(msg)+' <button class="btn p s" onclick="renew()">ต่ออายุ (คลิกเดียว)</button>'}
+const expired=()=>!DEMO&&(!TOKEN||Date.now()>TEXP);
+async function renew(){try{await login('');document.getElementById('rnw')?.remove();const n=await flushQ();toast(n?'ต่ออายุแล้ว · บันทึกรายการที่ค้างไว้ '+n+' รายการแล้ว':'ต่ออายุการเข้าระบบแล้ว');load(true)}catch(e){rnwShow('การเข้าระบบหมดอายุ · งานที่กดบันทึกไว้จะถูกบันทึกให้เองหลังต่ออายุ');throw e}}
+setInterval(()=>{if(!D||DEMO||!TOKEN||!TEXP)return;const left=TEXP-Date.now();if(left<5*60e3&&left>0&&!document.getElementById('rnw'))rnwShow('การเข้าระบบจะหมดอายุในอีกไม่กี่นาที · กดต่ออายุไว้ก่อนได้เลย')},30000);
 async function gf(url,opt={},retry=true){if(DEMO)throw new Error('โหมดสาธิต: ไม่เชื่อมชีทจริง');if(!TOKEN||Date.now()>TEXP)await renew();const r=await fetch(url,{...opt,headers:{Authorization:'Bearer '+TOKEN,'Content-Type':'application/json'}});
  if(r.status===401&&retry){TOKEN=null;return gf(url,opt,false)}const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);return j}
 const serT=v=>{if(typeof v!=='number')return v??'';const d=new Date(Date.UTC(1899,11,30)+Math.round(v*864e5));return d.toISOString().slice(0,16).replace('T',' ')};const ser=v=>{if(typeof v!=='number')return v??'';const d=new Date(Date.UTC(1899,11,30)+Math.round(v*864e5));return d.toISOString().slice(0,10)};
@@ -357,9 +360,9 @@ function go(k){if(D&&!can(k)){toast('ไม่มีสิทธิ์เข้�
 /* ---------- ธีม ---------- */
 const ACC=[['orange','#F26522'],['violet','#7C5CFF'],['cyan','#06B6D4'],['green','#10B981'],['pink','#EC4899']];
 function theme(){const r=document.documentElement;const da=D&&((D.mods.Settings||[]).find(x=>x.c[0]==='defaultAccent')||{c:[]}).c[1];r.dataset.accent=LS.get('tc-accent',da||'orange');r.dataset.mode=LS.get('tc-mode','light');
- dots.innerHTML=ACC.map(([k,c])=>`<button aria-label="${k}" class="${r.dataset.accent===k?'on':''}" style="background:${c}" onclick="LS.set('tc-accent','${k}');theme()"></button>`).join('');
+ dots.innerHTML=ACC.map(([k,c])=>`<button aria-label="${k}" class="${r.dataset.accent===k?'on':''}" style="background:${c}" onclick="LS.set('tc-accent','${k}');theme();toast('เปลี่ยนสีธีมแล้ว')"></button>`).join('');
  mt.innerHTML=r.dataset.mode==='dark'?svg('sun')+' กลางวัน':svg('moon')+' กลางคืน';}
-function toggleMode(){LS.set('tc-mode',document.documentElement.dataset.mode==='dark'?'light':'dark');theme()}
+function toggleMode(){const d=document.documentElement.dataset.mode!=='dark';LS.set('tc-mode',d?'dark':'light');theme();toast('เปลี่ยนเป็นโหมด'+(d?'กลางคืน':'กลางวัน')+'แล้ว')}
 
 /* ---------- โหลด / รีเฟรช ---------- */
 async function load(quiet){
@@ -404,9 +407,9 @@ function filters(opts){
  return `<div class="bar2"><input placeholder="ค้นหางาน…" value="${esc(F.q||'')}" oninput="ST.f.q=this.value;clearTimeout(window._q);window._q=setTimeout(render,250)">
  ${sel('team','ทีม',D.lists.team)}${opts.people!==false?sel('owner','คน',D.team.filter(p=>p.status==='Active').map(p=>p.nick)):''}${sel('type','ประเภท',D.lists.types)}${sel('pri','ความสำคัญ',D.lists.priority)}
  <select onchange="if(this.value){ST.f=JSON.parse(this.value);render()}"><option value="">มุมมองที่บันทึก</option>${Object.entries(views).map(([k,x])=>`<option value='${esc(JSON.stringify(x))}'>${esc(k)}</option>`).join('')}</select>
- <button class="btn s" onclick="saveView()">บันทึกมุมมอง</button><button class="btn s" onclick="ST.f={};render()">ล้าง</button>${opts.extra||''}</div>`;
+ <button class="btn s" onclick="saveView()">บันทึกมุมมอง</button><button class="btn s" onclick="ST.f={};render();toast('ล้างตัวกรองแล้ว')">ล้าง</button>${opts.extra||''}</div>`;
 }
-function saveView(){const n=prompt('ตั้งชื่อมุมมองนี้');if(!n)return;const v=JSON.parse(LS.get('tc-views','{}'));v[n]=ST.f;LS.set('tc-views',JSON.stringify(v));render()}
+function saveView(){const n=prompt('ตั้งชื่อมุมมองนี้');if(!n)return toast('ยกเลิกแล้ว');const v=JSON.parse(LS.get('tc-views','{}'));v[n]=ST.f;LS.set('tc-views',JSON.stringify(v));render();toast('บันทึกมุมมอง "'+n+'" แล้ว')}
 function applyF(list){const F=ST.f,q=(F.q||'').toLowerCase();return list.filter(t=>(!F.team||t.team===F.team)&&(!F.owner||t.owner===F.owner)&&(!F.type||t.type===F.type)&&(!F.pri||t.priority===F.pri)&&(!q||[t.detail,t.owner,t.type,t.note].join(' ').toLowerCase().includes(q)))}
 
 /* ---------- สถิติ ---------- */
@@ -650,10 +653,10 @@ function trCat(){const q=(ST.cq||'').toLowerCase(),ct=ST.cc||'',lg=ST.cl||'',all
  return `<div class="bar2"><input placeholder="ค้นหาคอร์ส / แหล่ง…" value="${esc(ST.cq||'')}" oninput="ST.cq=this.value;clearTimeout(window._q);window._q=setTimeout(()=>{render();const i=document.querySelector('.bar2 input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},350)"><select onchange="ST.cc=this.value;render()"><option value="">ทุกหมวด</option>${cats.map(c=>`<option ${c===ct?'selected':''}>${esc(c)}</option>`).join('')}</select><select onchange="ST.cl=this.value;render()"><option value="">ทุกภาษา</option>${['TH','EN'].map(x=>`<option ${x===lg?'selected':''}>${x}</option>`).join('')}</select>${D.me.role==='Admin'?`<button class="btn s" onclick="modForm('Courses')">+ เพิ่มคอร์ส</button>`:''}</div>
  <p class="sub">พบ ${L.length} คอร์ส${L.length>150?' · แสดง 150 รายการแรก ค้นหาหรือกรองเพื่อดูเพิ่ม':''} · AI เลือกได้เฉพาะคอร์สในคลังนี้ (สถานะ "ใช้ได้")</p>
  <div class="t tw"><table><thead><tr><th>รหัส</th><th>คอร์ส</th><th>แหล่ง</th><th>หมวด</th><th>ภาษา</th><th>ฟรีแบบไหน</th><th>เวลา</th><th></th></tr></thead><tbody>${L.slice(0,150).map(r=>`<tr><td class="sub">${esc(r.c[0])}</td><td><a href="${esc(r.c[3])}" target="_blank" rel="noopener">${esc(r.c[1])}</a>${r.c[8]!=='ใช้ได้'?' '+chip(r.c[8],'var(--r)'):''}</td><td class="sub">${esc(r.c[2])}</td><td>${esc(r.c[4])}</td><td>${esc(r.c[5])}</td><td class="sub">${esc(r.c[7])}</td><td class="sub">${esc(r.c[10])}</td><td style="white-space:nowrap">${isMgr()?`<button class="btn s" onclick="trAssign('${esc(r.c[0])}')">มอบหมาย</button> `:''}<button class="btn s" title="แจ้งลิงก์เสีย" onclick="trBroken(${r.row})">⚠</button></td></tr>`).join('')}</tbody></table>${L.length?'':empty('ไม่พบคอร์ส')}</div>`}
-async function trBroken(row){if(!confirm('แจ้งว่าลิงก์คอร์สนี้เสีย / ไม่ฟรีแล้ว? (AI จะไม่เลือกคอร์สนี้จนกว่า Admin ตรวจ)'))return;const r=(D.mods.Courses||[]).find(x=>x.row===row),c=[...r.c];c[8]='ลิงก์เสีย (รอตรวจ)';c[10]=(c[10]?c[10]+' · ':'')+'แจ้งโดย '+(myNick()||D.me.email)+' '+today();await api('saveMod','Courses',row,c);toast('แจ้งแล้ว ขอบคุณค่ะ');load(true)}
+async function trBroken(row){if(!askOk('แจ้งว่าลิงก์คอร์สนี้เสีย / ไม่ฟรีแล้ว? (AI จะไม่เลือกคอร์สนี้จนกว่า Admin ตรวจ)'))return;const r=(D.mods.Courses||[]).find(x=>x.row===row),c=[...r.c];c[8]='ลิงก์เสีย (รอตรวจ)';c[10]=(c[10]?c[10]+' · ':'')+'แจ้งโดย '+(myNick()||D.me.email)+' '+today();await api('saveMod','Courses',row,c);toast('แจ้งแล้ว ขอบคุณค่ะ');load(true)}
 function trAssign(cid){const r=CRS().find(x=>x.c[0]===cid),ppl=D.team.filter(p=>p.status==='Active').map(p=>p.nick);
  modal('มอบหมายคอร์ส',`<p><b>${esc(r.c[1])}</b><br><span class="sub">${esc(r.c[2])} · ${esc(r.c[7])}</span></p><div class="form"><label>ให้ใคร<select id="ta1">${ppl.map(p=>`<option>${esc(p)}</option>`).join('')}</select></label><label>แบบ<select id="ta2"><option>${TRS.must}</option><option>${TRS.opt}</option></select></label><label>กำหนดเสร็จ (ถ้าสั่งเรียน)<input type="date" id="ta3" value="${dueDef()}"></label><label>ทักษะที่พัฒนา<input id="ta4" placeholder="เช่น ตอบลูกค้า"></label><label class="w">เหตุผล<textarea id="ta5"></textarea></label></div>`,
- `<button class="btn" onclick="dlg.close()">ยกเลิก</button><button class="btn p" onclick="trAssignSave('${esc(cid)}')">มอบหมาย</button>`)}
+ `<button class="btn" onclick="dlgCancel()">ยกเลิก</button><button class="btn p" onclick="trAssignSave('${esc(cid)}')">มอบหมาย</button>`)}
 async function trAssignSave(cid){const r=CRS().find(x=>x.c[0]===cid),g=i=>document.getElementById('ta'+i).value,must=g(2)===TRS.must;dlg.close();
  await api('addRows','Training_Plans',[[today(),g(1),cid,r.c[1],r.c[3],g(4),g(5),g(2),must?g(3):'','',myNick(),'','']]);toast('มอบหมายแล้ว');load(true)}
 function trMy(){if(!myNick())return empty('บัญชีนี้ยังไม่ได้ผูกชื่อเล่นในชีท Users');
@@ -727,7 +730,7 @@ VIEWS.log=()=>{head(`ประวัติ<span>การแก้ไข</span>`
 async function restore(j){await api('restoreTask',j);toast('กู้คืนแล้ว');load(true)}
 
 VIEWS.set=()=>{head(`ตั้งค่า`,'ระบบดูแลเองได้ ไม่ต้องแก้โค้ด');
- v.innerHTML=`<div class="grid"><div class="t c6"><h3>หน้าตา</h3><p>สีธีม: ${ACC.map(([k,c])=>`<button class="btn s" style="color:${c}" onclick="LS.set('tc-accent','${k}');theme()">● ${k}</button>`).join(' ')}</p><p><button class="btn" onclick="toggleMode()">สลับกลางวัน / กลางคืน</button></p></div>
+ v.innerHTML=`<div class="grid"><div class="t c6"><h3>หน้าตา</h3><p>สีธีม: ${ACC.map(([k,c])=>`<button class="btn s" style="color:${c}" onclick="LS.set('tc-accent','${k}');theme();toast('เปลี่ยนสีธีมแล้ว')">● ${k}</button>`).join(' ')}</p><p><button class="btn" onclick="toggleMode()">สลับกลางวัน / กลางคืน</button></p></div>
  <div class="t c6"><h3>บัญชีของฉัน</h3><p>${esc(D.me.email||'(ไม่ทราบอีเมล)')}<br>ชื่อในระบบ: <b>${esc(D.me.nick||'ยังไม่ผูก')}</b> · สิทธิ์ <b>${D.me.role}</b></p></div>
  ${D.me.role==='Admin'?`<div class="t c6"><h3>ผู้ใช้ &amp; สิทธิ์</h3><p class="sub">ผูกอีเมล Google ของแต่ละคนกับชื่อเล่น เพื่อให้ "งานของฉัน" และสิทธิ์ทำงาน ถ้ายังไม่มีรายชื่อ ทุกคนจะเป็น Admin ชั่วคราว</p><button class="btn p" onclick="go('m:Users')">จัดการผู้ใช้</button></div>
  <div class="t c6"><h3>ค่าระบบ &amp; แจ้งเตือน</h3><p class="sub">managerEmail = อีเมลรับสรุปทุกเช้า 9 โมง และทุกศุกร์ 4 โมงเย็น · discordWebhook = ส่งเข้าห้อง Discord · wipLimit = งานค้างสูงสุดต่อคน</p><button class="btn p" onclick="go('m:Settings')">แก้ค่าระบบ</button> <button class="btn" onclick="api('sendTestNotify').then(()=>toast('ส่งทดสอบแล้ว'))">ทดสอบแจ้งเตือน</button></div>`:''}
@@ -762,7 +765,7 @@ VIEWS.dev=()=>{head(`Dev <span>Tool</span>`,'เปิด/ปิดเมนู 
   <div class="form"><label>API Key ของ ${PROV[p].n} ${k?'(มีแล้ว ••••'+esc(k.slice(-4))+')':''}<input type="password" id="aiKeyIn" autocomplete="off" placeholder="${PROV[p].ph}"></label>
   <label>รุ่นโมเดล (${ms.length} รุ่น${live?' · ดึงจากค่ายจริง':' · ใส่ Key เพื่อดึงรุ่นทั้งหมด'})<select id="aiMod" onchange="aiModC.parentNode.style.display=this.value==='_c'?'':'none'">${mOpts(ms,m)}<option value="_c" ${m&&!ms.includes(m)?'selected':''}>พิมพ์ชื่อรุ่นเอง…</option></select></label>
   <label style="${m&&!ms.includes(m)?'':'display:none'}">พิมพ์ชื่อรุ่น<input id="aiModC" value="${m&&!ms.includes(m)?esc(m):''}" placeholder="เช่น รุ่นใหม่ที่เพิ่งออก"></label></div>
-  <p class="sub" style="margin-top:10px">วิธีเลือก: ⭐ สมดุล = ใช้ประจำ คุ้มสุด · 🧠 คิดลึก = วิเคราะห์ใหญ่เดือนละครั้ง (แพงกว่า) · ⚡ เร็ว = ทดสอบ/ถามสั้น · ป้ายนี้ดูจากชื่อรุ่น ถ้าไม่แน่ใจให้เลือกในกลุ่ม ★ แนะนำ · รุ่นที่มีวันที่ต่อท้าย = รุ่นล็อกเวอร์ชัน ไม่ต้องเลือก</p><div class="bar2" style="margin-top:14px"><button class="btn p" onclick="const x=aiKeyIn.value.trim();if(x){localStorage.setItem('tc-key-${p}',x);localStorage.removeItem('tc-models-${p}');ST.ml${p}=0}localStorage.setItem('tc-ai-p','${p}');localStorage.setItem(AIM,aiMod.value==='_c'?aiModC.value.trim():aiMod.value);toast('ตั้งให้ใช้ ${PROV[p].n} แล้ว');render()">บันทึก &amp; ใช้ค่ายนี้</button><button class="btn" onclick="aiTest()">ทดสอบการเชื่อมต่อ</button><button class="btn" onclick="aiModels('${p}')">↻ โหลดรุ่นล่าสุด</button><button class="btn d" onclick="if(confirm('ลบ Key ของ ${PROV[p].n} ออกจากเครื่องนี้?')){localStorage.removeItem('tc-key-${p}');${p==='openai'?"localStorage.removeItem('tc-oai');":''}render()}">ลบ Key</button></div></div>`}
+  <p class="sub" style="margin-top:10px">วิธีเลือก: ⭐ สมดุล = ใช้ประจำ คุ้มสุด · 🧠 คิดลึก = วิเคราะห์ใหญ่เดือนละครั้ง (แพงกว่า) · ⚡ เร็ว = ทดสอบ/ถามสั้น · ป้ายนี้ดูจากชื่อรุ่น ถ้าไม่แน่ใจให้เลือกในกลุ่ม ★ แนะนำ · รุ่นที่มีวันที่ต่อท้าย = รุ่นล็อกเวอร์ชัน ไม่ต้องเลือก</p><div class="bar2" style="margin-top:14px"><button class="btn p" onclick="const x=aiKeyIn.value.trim();if(x){localStorage.setItem('tc-key-${p}',x);localStorage.removeItem('tc-models-${p}');ST.ml${p}=0}localStorage.setItem('tc-ai-p','${p}');localStorage.setItem(AIM,aiMod.value==='_c'?aiModC.value.trim():aiMod.value);toast('ตั้งให้ใช้ ${PROV[p].n} แล้ว');render()">บันทึก &amp; ใช้ค่ายนี้</button><button class="btn" onclick="aiTest()">ทดสอบการเชื่อมต่อ</button><button class="btn" onclick="aiModels('${p}')">↻ โหลดรุ่นล่าสุด</button><button class="btn d" onclick="if(askOk('ลบ Key ของ ${PROV[p].n} ออกจากเครื่องนี้?')){localStorage.removeItem('tc-key-${p}');${p==='openai'?"localStorage.removeItem('tc-oai');":''}render()}">ลบ Key</button></div></div>`}
  else if(tab==='notif'){h+=notifSet()+schView()}
  else if(tab==='cfg'){const S=D.mods.Settings||[],get=k=>(S.find(r=>r.c[0]===k)||{c:[]}).c[1]??'';
   const F=[['wipLimit','งานค้างสูงสุดต่อคน (ใช้เตือนงานล้น)','number'],['hoursPerPersonMonth','ชั่วโมงทำงานต่อคนต่อเดือน (Man Power)','number'],['escalateDays','เลยกำหนดกี่วันถึงแจ้ง Manager','number'],['managerEmail','อีเมล Manager','email'],['discordWebhook','Discord Webhook URL (แจ้งเรื่องด่วน)','url'],['teamName','ชื่อทีมที่แสดงบนเว็บ','text'],['defaultAccent','สีธีมเริ่มต้น (orange/violet/cyan/green/pink)','text']];
@@ -773,14 +776,14 @@ VIEWS.dev=()=>{head(`Dev <span>Tool</span>`,'เปิด/ปิดเมนู 
   <div class="t c6"><h3>ชีทเสริม</h3>${need.map(n=>`<div class="row" style="padding:2px 0"><span style="flex:1">${n}</span><span class="num sub">${n==='Log'?'-':cnt(n)+' แถว'}</span></div>`).join('')}</div>
   <div class="t c12"><h3>เกี่ยวกับระบบ</h3><p class="sub">เวอร์ชันเว็บ ${VER} · ผู้ใช้ ${esc(D.me.email)} (${D.me.role}) · โฮสต์ GitHub Pages · ข้อมูล Google Sheets · คิวรอส่ง ${JSON.parse(LS.get('tc-q','[]')).length} รายการ</p></div></div>`}
  v.innerHTML=h};
-const VER='1.7.2 (08/12/2569)';
+const VER='1.7.3 (09/12/2569)';
 function permRows(){const map={};(D.mods.Permissions||[]).forEach(r=>map[r.c[0]]=[...r.c]);
  document.querySelectorAll('.pm,.pa').forEach(c=>{const k=c.dataset.k;if(!map[k]){const isA=k.startsWith('act:');map[k]=[k,isA?'action':'menu','ใช่','ใช่','ใช่','ใช่','']}map[k][+c.dataset.i]=c.checked?'ใช่':'ไม่'});
  return Object.values(map).map(r=>{while(r.length<7)r.push('');return r.map(x=>x??'')})}
 let PDT=0;function permDirty(){ST.pd=1;clearTimeout(PDT);PDT=setTimeout(savePerms,700)}
 async function savePerms(){clearTimeout(PDT);try{await api('savePerms',permRows());if(ST.mo){await saveSetting('menuOrder',JSON.stringify(ST.mo))}ST.pd=0;toast('บันทึกสิทธิ์แล้ว');load(true)}catch(e){ST.pd=0;toast('บันทึกไม่สำเร็จ: '+(e.message||e))}}
-async function resetPerms(){if(!confirm('คืนค่าสิทธิ์เมนูทั้งหมดเป็นค่าเริ่มต้น?'))return;await api('savePerms',(D.mods.Permissions||[]).filter(r=>String(r.c[0]).startsWith('act:')).map(r=>r.c));toast('คืนค่าแล้ว');load(true)}
-async function setUser(row,i,val){const r=D.mods.Users.find(x=>x.row===row),c=[...r.c];c[i]=val;if(String(c[0]).toLowerCase()===D.me.email&&(i===3&&val==='ปิด'||i===2&&val!=='Admin')&&!confirm('นี่คือบัญชีของคุณเอง ถ้าเปลี่ยน คุณจะเข้า Dev Tool ไม่ได้อีก ยืนยันไหม?'))return render();await api('saveMod','Users',row,c);toast('อัปเดตผู้ใช้แล้ว');load(true)}
+async function resetPerms(){if(!askOk('คืนค่าสิทธิ์เมนูทั้งหมดเป็นค่าเริ่มต้น?'))return;await api('savePerms',(D.mods.Permissions||[]).filter(r=>String(r.c[0]).startsWith('act:')).map(r=>r.c));toast('คืนค่าแล้ว');load(true)}
+async function setUser(row,i,val){const r=D.mods.Users.find(x=>x.row===row),c=[...r.c];c[i]=val;if(String(c[0]).toLowerCase()===D.me.email&&(i===3&&val==='ปิด'||i===2&&val!=='Admin')&&!askOk('นี่คือบัญชีของคุณเอง ถ้าเปลี่ยน คุณจะเข้า Dev Tool ไม่ได้อีก ยืนยันไหม?'))return render();await api('saveMod','Users',row,c);toast('อัปเดตผู้ใช้แล้ว');load(true)}
 async function saveCfg(){const S=D.mods.Settings||[];for(const [k] of _cfgF){const val=document.getElementById('cfg_'+k).value,r=S.find(x=>x.c[0]===k);if(r){if(String(r.c[1])!==val)await api('saveMod','Settings',r.row,[k,val,r.c[2]||''])}else if(val!=='')await api('saveMod','Settings',null,[k,val,''])}toast('บันทึกค่าระบบแล้ว');load(true)}
 
 /* ---------- โมดูลแบบตาราง ---------- */
@@ -808,16 +811,19 @@ function field(f,val,i){const id='f'+i,[lab,ty,op]=f;
  let inp=ty==='a'?`<textarea id="${id}">${esc(val)}</textarea>`:ty==='d'?`<input type="date" id="${id}" value="${esc(val)}">`:ty==='n'?`<input type="number" id="${id}" value="${esc(val)}">`:
   ty==='s'||ty==='p'||ty==='b'?`<select id="${id}"><option value=""></option>${(ty==='p'?ppl:ty==='b'?['ใช่','ไม่']:op).map(o=>`<option ${o==val?'selected':''}>${esc(o)}</option>`).join('')}${val&&!(ty==='p'?ppl:ty==='b'?['ใช่','ไม่']:op).includes(val)?`<option selected>${esc(val)}</option>`:''}</select>`:`<input id="${id}" value="${esc(val)}">`;
  return `<label class="${ty==='a'?'w':''}">${esc(lab)}${inp}</label>`}
-function modal(title,body,foot){dlg.innerHTML=`<div class="dh"><h2>${title}</h2><button class="btn s" onclick="dlg.close()">✕</button></div><div class="db">${body}</div><div class="df">${foot}</div>`;dlg.showModal()}
+function dlgCancel(){dlg.close();toast('ยกเลิกแล้ว · ไม่ได้บันทึก')}
+function askOk(m){const ok=confirm(m);if(!ok)toast('ยกเลิกแล้ว');return ok}
+dlg.addEventListener('cancel',()=>toast('ยกเลิกแล้ว · ไม่ได้บันทึก'));
+function modal(title,body,foot){dlg.innerHTML=`<div class="dh"><h2>${title}</h2><button class="btn s" onclick="dlgCancel()">✕</button></div><div class="db">${body}</div><div class="df">${foot}</div>`;dlg.showModal()}
 function modForm(n,row,pre){if(n==='Handover'&&!row&&!pre)return hoForm();const m=MOD[n],r=row?D.mods[n].find(x=>x.row===row):null,c=r?r.c:(pre||[]);
  modal((row?'แก้ไข: ':'เพิ่ม: ')+esc(m.t),`<div class="form">${m.f.map((f,i)=>field(f,c[i]??(f[1]==='d'&&i===0&&!row?today():''),i)).join('')}</div>`,
- `${row?`<button class="btn d" onclick="delMod('${n}',${row})">ลบ</button><span style="flex:1"></span>`:''}<button class="btn" onclick="dlg.close()">ยกเลิก</button><button class="btn p" onclick="saveModForm('${n}',${row||'null'})">บันทึก</button>`)}
+ `${row?`<button class="btn d" onclick="delMod('${n}',${row})">ลบ</button><span style="flex:1"></span>`:''}<button class="btn" onclick="dlgCancel()">ยกเลิก</button><button class="btn p" onclick="saveModForm('${n}',${row||'null'})">บันทึก</button>`)}
 const MREQ={Leave:[0,2,3],Incidents:[1]};
 async function saveModForm(n,row){const m=MOD[n],c=m.f.map((f,i)=>document.getElementById('f'+i).value);
  const miss=(MREQ[n]||[]).filter(i=>!String(c[i]||'').trim());if(miss.length)return toast('กรอกให้ครบก่อนบันทึก: '+miss.map(i=>m.f[i][0]).join(', '));
  if(n==='Incidents'&&c[5]==='ปิดแล้ว'&&!c[6])c[6]=today();dlg.close();
- try{await api('saveMod',n,row,c);modHook(n,row,c);toast('บันทึกแล้ว');load(true)}catch(e){if(DEMO)return toast(e.message||e);queue(['saveMod',n,row,c]);toast('ยังไม่ได้บันทึก จะลองใหม่อัตโนมัติ: '+(e.message||e))}}
-async function delMod(n,row){if(!confirm('ลบรายการนี้? (ดูย้อนหลังได้ในประวัติการแก้ไข)'))return;dlg.close();await api('deleteMod',n,row);toast('ลบแล้ว');load(true)}
+ try{await api('saveMod',n,row,c);modHook(n,row,c);toast('บันทึกแล้ว');load(true)}catch(e){if(DEMO)return toast(e.message||e);queue(['saveMod',n,row,c]);toast(expired()?'ยังไม่ได้บันทึก · กด "ต่ออายุ" แล้วระบบจะบันทึกให้เอง':'ยังไม่ได้บันทึก จะลองใหม่อัตโนมัติ: '+(e.message||e))}}
+async function delMod(n,row){if(!askOk('ลบรายการนี้? (ดูย้อนหลังได้ในประวัติการแก้ไข)'))return;dlg.close();await api('deleteMod',n,row);toast('ลบแล้ว');load(true)}
 
 function taskForm(row){const t=row?D.tasks.find(x=>x.row===row):{date:today(),team:'',status:'ยังไม่เริ่ม',priority:'ปกติ'};
  const tpl=JSON.parse(LS.get('tc-tpl','[]'));
@@ -836,7 +842,7 @@ function taskForm(row){const t=row?D.tasks.find(x=>x.row===row):{date:today(),te
  <label class="w">Note / ลิงก์ / Checklist (ขึ้นบรรทัดใหม่ด้วย - )<textarea id="tN">${esc(t.note)}</textarea></label></div>
  ${row?`<h3 style="margin:18px 0 8px">ความคิดเห็น &amp; ไทม์ไลน์</h3><div class="list">${comments.map(c=>`<div class="it"><div class="m">${c.c[4]==='ใช่'?'🤝 ':''}<b>${esc(c.c[2])}</b> ${esc(c.c[3])}<small>${fmtD(c.c[0])}</small></div></div>`).join('')||'<div class="sub">ยังไม่มีความคิดเห็น</div>'}</div>
  <div class="bar2" style="margin-top:8px"><input id="tC" placeholder="พิมพ์ความคิดเห็น @ชื่อ…" style="flex:1"><label class="row" style="display:flex">${isMgr()?'<input type="checkbox" id="tH" style="width:auto"> หัวหน้าช่วยแล้ว':''}</label><button class="btn s" onclick="addComment(${row})">ส่ง</button></div>`:''}`,
- `${row&&canA('deleteTask')?`<button class="btn d" onclick="delTask(${row})">ลบ</button><button class="btn" onclick="dupTask(${row})">ทำซ้ำ</button>`:''}<button class="btn" onclick="saveTpl()">บันทึกเป็นแม่แบบ</button><span style="flex:1"></span><button class="btn" onclick="dlg.close()">ยกเลิก</button><button class="btn p" onclick="submitTask(${row||'null'})">บันทึก</button>`);
+ `${row&&canA('deleteTask')?`<button class="btn d" onclick="delTask(${row})">ลบ</button><button class="btn" onclick="dupTask(${row})">ทำซ้ำ</button>`:''}<button class="btn" onclick="saveTpl()">บันทึกเป็นแม่แบบ</button><span style="flex:1"></span><button class="btn" onclick="dlgCancel()">ยกเลิก</button><button class="btn p" onclick="submitTask(${row||'null'})">บันทึก</button>`);
  setTimeout(()=>tD.focus(),50)}
 function formTask(){return{detail:tD.value.trim(),team:tT.value,type:tY.value,owner:tO.value,priority:tP.value,date:tA.value,due:tG.value,status:tS.value,note:tN.value}}
 function useTpl(i){const x=JSON.parse(LS.get('tc-tpl','[]'))[i];tD.value=x.detail;tT.value=x.team;tT.onchange();tY.value=x.type;tP.value=x.priority;tN.value=x.note||''}
@@ -845,15 +851,16 @@ async function submitTask(row){const x=formTask();if(row){const o=D.tasks.find(t
  const old=row?D.tasks.find(t=>t.row===row):null;if(old){x.row=row;x.id=old.id;x.check=old.detail;x.done=x.status==='เสร็จ'?old.done:''}dlg.close();
  if(rep)x.note=(x.note?x.note+'\n':'')+'🔁 งานประจำ';await saveTask(x,row?'บันทึกแล้ว':'เพิ่มงานแล้ว');taskNotify(x,old);
  if(rep){const b=x.date||today(),day=rep==='ทุกสัปดาห์'?THD[dd(b).getDay()]:rep==='ทุกเดือน'?String(+b.slice(8)):'';try{await api('saveMod','Recurring',null,[x.detail,x.team,x.type,x.owner,x.priority,rep,day,'เปิด',"'"+today(),'']);toast('ตั้งเป็นงานประจำแล้ว · ระบบสร้างให้ทุกเช้า ('+rep+(day?' '+day:'')+')');load(true)}catch(e){toast('ตั้งงานประจำไม่สำเร็จ: '+(e.message||e))}}}
-async function saveTask(x,msg,undo){try{await api('saveTask',x);toast(msg||'บันทึกแล้ว',undo);load(true)}catch(e){queue(['saveTask',x]);toast('ยังไม่ได้บันทึก: '+(e.message||e)+' · จะลองใหม่อัตโนมัติ')}}
-async function delTask(row){const t=D.tasks.find(x=>x.row===row);if(!confirm('ลบงาน "'+t.detail+'"?'))return;dlg.close();await api('deleteTask',row,t.detail);
+async function saveTask(x,msg,undo){try{await api('saveTask',x);toast(msg||'บันทึกแล้ว',undo);load(true)}catch(e){queue(['saveTask',x]);toast(expired()?'ยังไม่ได้บันทึก · กด "ต่ออายุ" แล้วระบบจะบันทึกให้เอง':'ยังไม่ได้บันทึก: '+(e.message||e)+' · จะลองใหม่อัตโนมัติ')}}
+async function delTask(row){const t=D.tasks.find(x=>x.row===row);if(!askOk('ลบงาน "'+t.detail+'"?'))return;dlg.close();await api('deleteTask',row,t.detail);
  toast('ลบงานแล้ว',()=>api('saveTask',{...t,row:null}).then(()=>load(true)));load(true)}
 function dupTask(row){const t=D.tasks.find(x=>x.row===row);dlg.close();taskForm();setTimeout(()=>{tD.value=t.detail;tT.value=t.team;tT.onchange();tY.value=t.type;tO.value=t.owner;tP.value=t.priority;tN.value=t.note},60)}
 async function addComment(row){const m=tC.value.trim();if(!m)return;const h=window.tH&&tH.checked?'ใช่':'';await api('saveMod','Comments',null,[today(),(D.tasks.find(x=>x.row===row)||{}).id||row,myNick()||D.me.email,m,h,'']);dlg.close();toast('ส่งความคิดเห็นแล้ว');await load(true);taskForm(row)}
 
 /* ---------- ออฟไลน์: คิวลองใหม่ ---------- */
 function queue(job){if(DEMO)return;const q=JSON.parse(LS.get('tc-q','[]'));q.push(job);LS.set('tc-q',JSON.stringify(q))}
-setInterval(async()=>{const q=JSON.parse(LS.get('tc-q','[]'));if(!q.length||!navigator.onLine)return;LS.set('tc-q','[]');for(const j of q){try{await api(...j)}catch(e){queue(j)}}load(true)},20000);
+let _fq=false;async function flushQ(){if(_fq)return 0;const q=JSON.parse(LS.get('tc-q','[]'));if(!q.length||!navigator.onLine)return 0;_fq=true;LS.set('tc-q','[]');let ok=0;for(const j of q){try{await api(...j);ok++}catch(e){queue(j)}}_fq=false;if(ok)load(true);return ok}
+setInterval(async()=>{const n=await flushQ();if(n)toast('บันทึกรายการที่ค้างไว้ '+n+' รายการแล้ว')},20000);
 addEventListener('offline',()=>setLive(false));addEventListener('online',()=>{if(D)load(true)});
 
 /* ---------- Toast + Undo ---------- */
@@ -955,7 +962,7 @@ async function schPut(row,c,msg){try{await api('saveMod','Schedules',row||null,c
 async function schSeed(){try{await api('addRows','Schedules',SCH_DEF);toast('ใส่ชุดเริ่มต้นแล้ว');load(true)}catch(e){toast('ไม่สำเร็จ: '+(e.message||e))}}
 function schTest(row){const c=[...schRow(row).c];while(c.length<11)c.push('');c[8]='ใช่';schPut(row,c,'ตั้งให้ส่งทดสอบแล้ว ระบบจะส่งภายใน ~10 นาที')}
 function schToggle(row){const c=[...schRow(row).c];while(c.length<11)c.push('');c[6]=c[6]==='เปิด'?'ปิด':'เปิด';schPut(row,c)}
-async function schDel(row){if(!confirm('ลบการแจ้งเตือน "'+schRow(row).c[0]+'" ?'))return;try{await api('deleteMod','Schedules',row);toast('ลบแล้ว');load(true)}catch(e){toast('ลบไม่สำเร็จ: '+(e.message||e))}}
+async function schDel(row){if(!askOk('ลบการแจ้งเตือน "'+schRow(row).c[0]+'" ?'))return;try{await api('deleteMod','Schedules',row);toast('ลบแล้ว');load(true)}catch(e){toast('ลบไม่สำเร็จ: '+(e.message||e))}}
 function schForm(row){const c=row?schRow(row).c:['','สรุปเช้า','จันทร์–ศุกร์',"'09:00",'อีเมล','ทั้งทีม','เปิด','','','',''];
  const rc=String(c[5]||''),per=rc.startsWith('รายคน'),picked=per?rc.replace(/^รายคน:\s*/,'').split(/\s*,\s*/):[];
  const sel=(id,L,v)=>`<select id="${id}">${L.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`;
@@ -966,7 +973,7 @@ function schForm(row){const c=row?schRow(row).c:['','สรุปเช้า','
  <label class="w">ถ้าเลือก "รายคน" ติ๊กชื่อ<div>${D.team.filter(p=>p.status==='Active').map(p=>`<label style="display:inline-flex;gap:4px;margin-right:10px"><input type="checkbox" class="sP" value="${esc(p.nick)}" ${picked.includes(p.nick)?'checked':''} style="width:auto">${esc(p.nick)}</label>`).join('')}</div></label>
  <label class="w">ข้อความ (สำหรับ "ข้อความกำหนดเอง" หรือคำสั่งเพิ่มเติมให้ AI)<textarea id="sM">${esc(c[7])}</textarea></label></div>
  <p class="sub">ผู้รับทางอีเมลใช้อีเมลในชีท Team คอลัมน์ G · Manager + Admin ดูจากตำแหน่งในชีท Users</p>`,
- `<span style="flex:1"></span><button class="btn" onclick="dlg.close()">ยกเลิก</button><button class="btn p" onclick="schSave(${row||'null'})">บันทึก</button>`)}
+ `<span style="flex:1"></span><button class="btn" onclick="dlgCancel()">ยกเลิก</button><button class="btn p" onclick="schSave(${row||'null'})">บันทึก</button>`)}
 function schSave(row){const n=sN.value.trim();if(!n)return toast('ใส่ชื่อก่อน');let r=sR.value;
  if(r==='รายคน'){const p=[...document.querySelectorAll('.sP:checked')].map(x=>x.value);if(!p.length)return toast('ติ๊กชื่อผู้รับอย่างน้อย 1 คน');r='รายคน: '+p.join(', ')}
  const o=row?[...schRow(row).c]:[];while(o.length<11)o.push('');
@@ -1014,7 +1021,7 @@ function hoForm(){const me=myNick(),act=actNames(),h=new Date(Date.now()+7*36e5)
  <label>งานที่ติ๊ก<select id="hM"><option value="move">โอนผู้รับผิดชอบเป็นผู้รับ</option><option value="tell">แค่แจ้ง ไม่โอนงาน</option></select></label>
  <div class="w"><div class="sub" style="margin-bottom:6px">งานค้างของผู้ส่ง (ดึงจากกระดานงานอัตโนมัติ · ติ๊กงานที่จะส่งต่อ)</div><div id="hL" class="list"></div></div>
  <label class="w">⚠️ เรื่องต้องระวัง<textarea id="hW" placeholder="เช่น ผู้เล่น VIP รอคำตอบก่อน 20:00"></textarea></label></div>`,
- `<span style="flex:1"></span><button class="btn" onclick="dlg.close()">ยกเลิก</button><button class="btn p" onclick="hoSave()">ส่งต่อ + แจ้งผู้รับ</button>`);hoList()}
+ `<span style="flex:1"></span><button class="btn" onclick="dlgCancel()">ยกเลิก</button><button class="btn p" onclick="hoSave()">ส่งต่อ + แจ้งผู้รับ</button>`);hoList()}
 function hoList(){const n=hF.value,L=D.tasks.filter(t=>t.owner===n&&t.status!=='เสร็จ').sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
  hL.innerHTML=L.map(t=>`<label class="it" style="display:flex;cursor:pointer;color:var(--tx)"><input type="checkbox" class="hC" value="${t.row}" style="width:auto" ${t.status!=='ยังไม่เริ่ม'||late(t)?'checked':''}><div class="m">${esc(t.detail)}<small>${esc(t.status)} · กำหนด ${fmtD(t.due)||'-'}</small></div>${late(t)?chip('เลย '+lateDays(t)+' วัน','var(--r)'):t.priority==='ด่วน'?chip('ด่วน','var(--r)'):''}</label>`).join('')||empty('ไม่มีงานค้าง')}
 async function hoSave(){const to=hT.value,from=hF.value,sh=hS.value;if(!to)return toast('เลือกผู้รับ');if(to===from)return toast('ผู้ส่งกับผู้รับต้องเป็นคนละคน');const T=[...document.querySelectorAll('.hC:checked')].map(x=>D.tasks.find(t=>t.row===+x.value)).filter(Boolean),mv=hM.value==='move',warn=hW.value.trim();
