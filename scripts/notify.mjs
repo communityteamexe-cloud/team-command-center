@@ -19,7 +19,10 @@ const put=(id,data)=>gs(id,'/values:batchUpdate',{method:'POST',body:JSON.string
 const bkk=new Date(Date.now()+7*36e5),today=bkk.toISOString().slice(0,10),nowHM=bkk.toISOString().slice(11,16),dow=bkk.getUTCDay(),dom=bkk.getUTCDate();
 const stamp=today+' '+nowHM,qs="'"+stamp;
 const [[tasksR,teamR],[usersR,schR,setR]]=await Promise.all([get(F.main,["'Tasks'!A3:L","'Team'!A3:H"]),get(F.sys,["'Users'!A3:F","'Schedules'!A3:K","'Settings'!A3:C"])]);
+const opt=async(id,r)=>{try{return (await get(id,[r]))[0]}catch(e){console.log('ข้ามชีท',r,String(e.message).slice(0,80));return[]}};
+const [holR,fbR,anR,recR,nqR]=await Promise.all([opt(F.main,"'Holidays'!A3:A"),opt(F.main,"'Feedback'!A3:H"),opt(F.main,"'Announce'!A3:G"),opt(F.sys,"'Recurring'!A3:J"),opt(F.sys,"'Notify_Queue'!A3:H")]);
 const S=k=>(setR.find(r=>r[0]===k)||[])[1];
+let setNext=setR.length+3;const setKey=(k,v,note)=>{const i=setR.findIndex(r=>r[0]===k);if(i>=0)return{range:`'Settings'!B${i+3}`,values:[[v]]};const r=setNext++;return{range:`'Settings'!A${r}:C${r}`,values:[[k,v,note||'']]}};
 const iso=v=>{if(typeof v==='number'){return new Date(Date.UTC(1899,11,30)+v*864e5).toISOString().slice(0,10)}const s=String(v||'');const m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m){let y=+m[3];if(y>2400)y-=543;return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}return s.slice(0,10)};
 const tasks=tasksR.filter(r=>r[3]).map(r=>({date:iso(r[0]),team:r[1],type:r[2],detail:r[3],owner:r[4]||'',pri:r[5]||'',due:iso(r[6]),status:r[7]||'',done:iso(r[8]),id:r[10]||''}));
 const team=teamR.filter(r=>r[2]).map(r=>({nick:r[2],team:r[3],role:r[4],status:r[5],email:String(r[6]||'').trim()}));
@@ -64,19 +67,23 @@ ${lateL&&lateL.length?sec('⏰ งานเลยกำหนด',`<div style="f
 <tr><td style="background:#F5F5F5;padding:14px 28px;font-size:12px;color:#888;text-align:center">ส่งอัตโนมัติจาก Team Command Center · ตั้งค่าการแจ้งเตือนได้ที่ Dev Tool › ตั้งเวลาแจ้งเตือน</td></tr>
 </table></td></tr></table></body></html>`}
 async function discord(msg){const h=S('discordWebhook');if(!h)return;await fetch(h,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:msg.slice(0,1900)})})}
-const ICON={'สรุปเช้า':'☀️','สรุปเย็น':'🌙','สรุปสัปดาห์':'📊','รายงานเดือน':'📅','เตือนงานเลยกำหนด':'⏰','ข้อความกำหนดเอง':'📣'};
+const ICON={'สรุปบั๊กสัปดาห์':'🐞','งานใหม่':'📌','ส่งต่อกะ':'📥','ประกาศ':'📣','ขอลา':'🗓️','สรุปเช้า':'☀️','สรุปเย็น':'🌙','สรุปสัปดาห์':'📊','รายงานเดือน':'📅','เตือนงานเลยกำหนด':'⏰','ข้อความกำหนดเอง':'📣'};
 const dayOK=d=>({'ทุกวัน':true,'จันทร์–ศุกร์':dow>=1&&dow<=5,'ทุกอาทิตย์':dow===0,'ทุกจันทร์':dow===1,'ทุกอังคาร':dow===2,'ทุกพุธ':dow===3,'ทุกพฤหัส':dow===4,'ทุกศุกร์':dow===5,'ทุกเสาร์':dow===6,'วันที่ 1 ทุกเดือน':dom===1})[d];
 const hm=v=>typeof v==='number'?new Date(Math.round((v%1)*864e5)).toISOString().slice(11,16):String(v||'').trim().slice(0,5).padStart(5,'0');
 const mins=s=>+s.slice(0,2)*60+ +s.slice(3,5);
+function bugText(){const since=daysAgo(7),G={};
+ for(const r of fbR){if(!r[2])continue;const d=iso(r[0]);if(d<since)continue;const k=String(r[2]).trim().toLowerCase();const g=G[k]=G[k]||{t:String(r[2]).trim(),type:r[1]||'',n:0,pl:0,st:new Set()};g.n++;g.pl+=+r[4]||0;if(r[5])g.st.add(r[5])}
+ const L=Object.values(G).sort((a,b)=>b.pl-a.pl||b.n-a.n);if(!L.length)return 'สัปดาห์นี้ไม่มีรายงาน Bug / Feedback ใหม่ 👍';
+ return `สรุป Feedback & Bug 7 วันล่าสุด (${since} ถึง ${today}) รวม ${L.reduce((a,g)=>a+g.n,0)} รายการ\n`+L.slice(0,25).map((g,i)=>`${i+1}. ${g.type==='Bug'?'🐞':'💬'} ${g.t} · แจ้ง ${g.n} ครั้ง · ผู้เล่น ${g.pl} คน · ${[...g.st].join('/')}`).join('\n')+'\n\nดูรายละเอียดและให้ AI จัดกลุ่มเรื่องซ้ำได้ที่เมนู Feedback & Bug Hub'}
 const upd=[];let sent=0;
 for(let i=0;i<schR.length;i++){const r=schR[i];if(!r[0])continue;const row=i+3,now=r[8]==='ใช่';
  const at=hm(r[3]),last=typeof r[9]==='number'?new Date(Date.UTC(1899,11,30)+Math.round(r[9]*864e5)).toISOString().slice(0,16).replace('T',' '):String(r[9]||''),lag=mins(nowHM)-mins(at);
  const due=r[6]==='เปิด'&&dayOK(r[2])&&lag>=0&&lag<180&&!(last.slice(0,10)===today&&last.slice(11,16)>=at);
  if(!now&&!due)continue;
  try{const kind=r[1],ch=String(r[4]||''),rc=String(r[5]||''),extra=r[7]||'';const st=stats(kind);
-  const icon=ICON[kind]||'🔔',title=`${icon} ${r[0]} ${today}${now?' (ทดสอบ)':''}`,isRep=!['ข้อความกำหนดเอง','เตือนงานเลยกำหนด'].includes(kind);
+  const icon=ICON[kind]||'🔔',title=`${icon} ${r[0]} ${today}${now?' (ทดสอบ)':''}`,isRep=!['ข้อความกำหนดเอง','เตือนงานเลยกำหนด','สรุปบั๊กสัปดาห์'].includes(kind);
   const aiText=isRep?await ai(st,extra):null;
-  const body=kind==='ข้อความกำหนดเอง'?(extra||'(ไม่มีข้อความ)'):kind==='เตือนงานเลยกำหนด'?(late.length?late.slice(0,40).map(t=>`• ${t.detail} — ${t.owner||'ไม่ระบุ'} (ครบ ${t.due})`).join('\n'):'ไม่มีงานเลยกำหนด 👍'):[aiText,plain(st)].filter(Boolean).join('\n\n');
+  const body=kind==='สรุปบั๊กสัปดาห์'?bugText():kind==='ข้อความกำหนดเอง'?(extra||'(ไม่มีข้อความ)'):kind==='เตือนงานเลยกำหนด'?(late.length?late.slice(0,40).map(t=>`• ${t.detail} — ${t.owner||'ไม่ระบุ'} (ครบ ${t.due})`).join('\n'):'ไม่มีงานเลยกำหนด 👍'):[aiText,plain(st)].filter(Boolean).join('\n\n');
   const base={icon,name:r[0],kind,test:now};
   const H=o=>emailHTML({...base,...o});
   const em=n=>/@/.test(n)?n:(team.find(p=>p.nick===n)||{}).email;
@@ -85,11 +92,42 @@ for(let i=0;i<schR.length;i++){const r=schR[i];if(!r[0])continue;const row=i+3,n
      const me=st.perPerson.find(x=>x.n===p.nick);const txt=`งานของ ${p.nick}: ค้าง ${mine.length}${ml.length?' · เลยกำหนด '+ml.length:''}\n`+mine.slice(0,20).map(t=>`• ${t.detail}${t.due?' (ครบ '+t.due+')':''}`).join('\n');
      sent+=await mail([p.email],title,(kind==='เตือนงานเลยกำหนด'?'':body+'\n\n')+txt,H(kind==='เตือนงานเลยกำหนด'?{lateL:ml,text:mine.length?'':'ไม่มีงานค้าง 👍'}:{st,aiText,people:me?[me]:[],lateL:ml,text:kind==='ข้อความกำหนดเอง'?body:''}))}}
    else{const to=rc==='ทั้งทีม'?active.map(p=>p.email):rc==='Manager + Admin'?mgrEmails:rc.replace(/^รายคน:\s*/,'').split(/\s*,\s*/).map(n=>n.includes('@')?n:em(n));
-    const html=kind==='ข้อความกำหนดเอง'?H({text:body}):kind==='เตือนงานเลยกำหนด'?H({lateL:late,text:late.length?'':'ไม่มีงานเลยกำหนด 👍'}):H({st,aiText,people:st.perPerson.filter(p=>p.open||p.late||p.done),lateL:late});
+    const html=kind==='ข้อความกำหนดเอง'||kind==='สรุปบั๊กสัปดาห์'?H({text:body}):kind==='เตือนงานเลยกำหนด'?H({lateL:late,text:late.length?'':'ไม่มีงานเลยกำหนด 👍'}):H({st,aiText,people:st.perPerson.filter(p=>p.open||p.late||p.done),lateL:late});
     sent+=await mail([...new Set(to.filter(Boolean))],title,body,html)}}
   if(/Discord/.test(ch))await discord(`**${title}**\n${body}`);
   upd.push({range:`'Schedules'!I${row}:J${row}`,values:[['',qs]]});console.log('ส่งแล้ว',r[0])}
  catch(e){console.log('ส่งไม่สำเร็จ',r[0],e.message);upd.push({range:`'Schedules'!K${row}`,values:[['ส่งไม่สำเร็จ '+stamp+': '+String(e.message).slice(0,150)]]})}}
-const ci=setR.findIndex(r=>r[0]==='cronLast');
-upd.push(ci>=0?{range:`'Settings'!B${ci+3}`,values:[[qs]]}:{range:`'Settings'!A${setR.length+3}:C${setR.length+3}`,values:[['cronLast',qs,'GitHub Actions ทำงานล่าสุด (อัตโนมัติ)']]});
+
+// ===== v1.7 งานประจำ: สร้างงานทุกเช้า (หลัง 07:00) ข้ามวันหยุด =====
+const updMain=[];
+const hol=new Set(holR.map(r=>iso(r[0])));
+if(nowHM>='07:00'&&!hol.has(today)&&recR.length){
+ const free=[];tasksR.forEach((r,i)=>{if(!(r||[])[3]&&!(r||[])[4])free.push(i+3)});let tail=tasksR.length+3;const nextRow=()=>free.length?free.shift():tail++;
+ const dayName=String(TD[dow]);
+ for(let i=0;i<recR.length;i++){const r=recR[i];if(!r[0]||r[7]==='หยุด'||iso(r[8])===today)continue;
+  const rd=String(r[5]||''),dv=String(r[6]||'').replace(/^วัน/,'').trim();
+  const ok=rd==='ทุกวัน'||(rd==='จ–ศ'&&dow>=1&&dow<=5)||(rd==='ทุกสัปดาห์'&&dv&&(dayName.startsWith(dv)||dv.startsWith(dayName)))||(rd==='ทุกเดือน'&&+dv===dom);
+  if(!ok)continue;const row=nextRow(),id='R'+today.slice(2).replace(/-/g,'')+'-'+crypto.randomBytes(2).toString('hex').toUpperCase();
+  updMain.push({range:`'Tasks'!A${row}:I${row}`,values:[[today,r[1]||'',r[2]||'',r[0],r[3]||'',r[4]||'ปกติ',today,'ยังไม่เริ่ม','']]},{range:`'Tasks'!K${row}:L${row}`,values:[[id,'🔁 งานประจำ'+(r[9]?'\n'+r[9]:'')]]});
+  upd.push({range:`'Recurring'!I${i+3}`,values:[["'"+today]]});console.log('สร้างงานประจำ',r[0])}}
+
+// ===== v1.7 คิวอีเมลทันที (Notify_Queue) =====
+const em2=n=>/@/.test(n)?n:(team.find(p=>p.nick===n)||{}).email;
+for(let i=0;i<nqR.length;i++){const r=nqR[i];if(!r||r[5]!=='รอส่ง')continue;const row=i+3,kind=String(r[1]||''),dest=String(r[2]||'');
+ const to=[...new Set((dest==='ทั้งทีม'?active.map(p=>p.email):dest==='Manager + Admin'?mgrEmails:dest.split(/\s*,\s*/).map(em2)).filter(Boolean))];
+ try{if(!to.length)throw new Error('ไม่พบอีเมลผู้รับ ('+dest+')');
+  sent+=await mail(to,String(r[3]||kind),String(r[4]||''),emailHTML({icon:ICON[kind]||'🔔',name:String(r[3]||kind).replace(/^\S+\s/,''),kind,text:String(r[4]||'')}));
+  upd.push({range:`'Notify_Queue'!F${row}:G${row}`,values:[['ส่งแล้ว',qs]]})}
+ catch(e){upd.push({range:`'Notify_Queue'!F${row}:H${row}`,values:[['ไม่สำเร็จ',qs,String(e.message).slice(0,150)]]})}}
+
+// ===== v1.7 เตือนประกาศที่ยังไม่รับทราบ (เช้าวันทำการถัดไป หลัง 09:00 วันละครั้ง) =====
+if(S('notifyAnnounce')!=='ปิด'&&nowHM>='09:00'&&dow>=1&&dow<=5&&iso(S('annRemindLast'))!==today){
+ const from=daysAgo(dow===1?3:1);
+ for(const r of anR){const d=iso(r[0]);if(!r[1]||d<from||d>=today)continue;const read=String(r[5]||'').split(',').map(x=>x.trim());
+  const to=active.filter(p=>p.email&&!read.includes(p.nick)&&p.nick!==r[4]).map(p=>p.email);if(!to.length)continue;
+  sent+=await mail(to,'⏰ เตือน: ยังไม่ได้รับทราบประกาศ "'+r[1]+'"',String(r[2]||'')+'\n\nกดรับทราบที่เมนู ประกาศทีม',emailHTML({icon:'📣',name:'ยังไม่ได้รับทราบประกาศ',kind:'ประกาศ',text:'หัวข้อ: '+r[1]+'\n\n'+(r[2]||'')+'\n\nกดรับทราบที่เมนู ประกาศทีม'}))}
+ upd.push(setKey('annRemindLast',qs,'เตือนประกาศล่าสุด (อัตโนมัติ)'))}
+
+upd.push(setKey('cronLast',qs,'GitHub Actions ทำงานล่าสุด (อัตโนมัติ)'));
+if(updMain.length)await put(F.main,updMain);
 await put(F.sys,upd);console.log('เสร็จ',stamp,'อีเมล',sent)
