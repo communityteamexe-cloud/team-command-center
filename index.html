@@ -605,6 +605,8 @@ async function llm0(sys,user,P,M){const p=P||aiP(),k=aiKey(p),m=M||(P?PROV[p].m[
  if(p==='openai'){r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({model:m,response_format:{type:'json_object'},messages:[{role:'system',content:sys},{role:'user',content:user}]})});j=await r.json();if(!r.ok)throw aiErr(p,r.status,j);return j.choices[0].message.content}
  if(p==='anthropic'){r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:m,max_tokens:8000,system:sys+' ตอบเป็น JSON ล้วน ไม่มีข้อความอื่น',messages:[{role:'user',content:user}]})});j=await r.json();if(!r.ok)throw aiErr(p,r.status,j);const t=j.content.map(c=>c.text||'').join('');return t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)}
  r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{responseMimeType:'application/json'}})});j=await r.json();if(!r.ok)throw aiErr(p,r.status,j);return j.candidates[0].content.parts.map(x=>x.text).join('')}
+const unCode=(o,back)=>JSON.parse(JSON.stringify(o).replace(/\bP(\d{1,3})\b/g,m=>back[m]?String(back[m]).replace(/[^฀-๿A-Za-z0-9 .+-]/g,''):m));
+const AINOFIELD=' ห้ามเขียนชื่อฟิลด์ภาษาอังกฤษจาก JSON (เช่น onTimePct, checkinLoad, checkinEnergy, openNow, lateNow, null) ให้เขียนเป็นภาษาไทยธรรมดา เช่น ส่งตรงเวลา, ภาระงานที่ประเมินเอง, พลังงาน, งานค้าง, งานเลยกำหนด, ไม่มีข้อมูล · ใช้คำไทยแทน on-time / incident / load';
 function aiStats(days){const T=dd(today()),from=new Date(T);from.setDate(from.getDate()-days);const fs=from.toISOString().slice(0,10);
  const ppl=D.team.filter(p=>p.status==='Active'),code={},back={};ppl.forEach((p,i)=>{code[p.nick]='P'+(i+1);back['P'+(i+1)]=p.nick});
  const M=D.mods,inR=d=>(d||'')>=fs;
@@ -620,8 +622,8 @@ function aiStats(days){const T=dd(today()),from=new Date(T);from.setDate(from.ge
 async function aiRun(){if(!aiKey()){toast('ยังไม่ได้ใส่ API Key (Dev Tool › AI)');return}
  const days=+(document.getElementById('aiD')||{}).value||30,{back,data}=aiStats(days);const out=document.getElementById('aiOut');out.innerHTML='<div class="t">⏳ AI กำลังวิเคราะห์… (10–40 วินาที)</div>';
  const sys='คุณคือที่ปรึกษาพัฒนาทีม Customer Service และ Community ของบริษัทเกมในไทย วิเคราะห์จากข้อมูล JSON เท่านั้น ห้ามแต่งตัวเลข ถ้าข้อมูลน้อยให้บอกว่าข้อมูลไม่พอ ตอบภาษาไทย สุภาพ สร้างสรรค์ ใช้รหัสคน (P1,P2..) ตามข้อมูล ตอบเป็น JSON ตาม schema: {"health":{"score":0-100,"summary":""},"risks":[""],"actions":[""],"people":[{"code":"P1","strengths":[{"t":"","ref":"ชื่อชีทที่อ้างอิง"}],"improve":[{"t":"","ref":""}],"plan":["เดือน1","เดือน2","เดือน3"],"courses":[{"id":"C001","skill":""}]}]} เลือกคอร์สได้เฉพาะจากคลังคอร์สที่ให้ อ้างด้วยรหัส ห้ามแต่งคอร์สหรือลิงก์เอง ให้ความสำคัญคอร์สภาษาไทย คนละ 2-3 คอร์ส';
- try{const res=JSON.parse(await llm(sys,JSON.stringify(data)+'\n\nคลังคอร์ส (รหัส|ชื่อ|หมวด|ภาษา):\n'+CRSok().map(r=>[r.c[0],r.c[1],r.c[4],r.c[5]].join('|')).join('\n')));(res.people||[]).forEach(p=>p.courses=(p.courses||[]).map(c=>{const r=CRSok().find(x=>x.c[0]===c.id);return r?{name:r.c[1],provider:r.c[2],url:r.c[3],skill:c.skill}:null}).filter(Boolean));
-  (res.people||[]).forEach(p=>p.nick=back[p.code]||p.code);const rec={at:new Date().toLocaleString('th-TH')+' · '+PROV[aiP()].n,days,res};localStorage.setItem(AIR,JSON.stringify(rec));aiShow(rec)}
+ try{let res=JSON.parse(await llm(sys+AINOFIELD,JSON.stringify(data)+'\n\nคลังคอร์ส (รหัส|ชื่อ|หมวด|ภาษา):\n'+CRSok().map(r=>[r.c[0],r.c[1],r.c[4],r.c[5]].join('|')).join('\n')));(res.people||[]).forEach(p=>p.courses=(p.courses||[]).map(c=>{const r=CRSok().find(x=>x.c[0]===c.id);return r?{name:r.c[1],provider:r.c[2],url:r.c[3],skill:c.skill}:null}).filter(Boolean));
+  (res.people||[]).forEach(p=>p.nick=back[p.code]||p.code);res=unCode(res,back);const rec={at:new Date().toLocaleString('th-TH')+' · '+PROV[aiP()].n,days,res};localStorage.setItem(AIR,JSON.stringify(rec));aiShow(rec)}
  catch(e){out.innerHTML=`<div class="t bad">วิเคราะห์ไม่สำเร็จ: ${esc(e.message)}</div>`}}
 function aiShow(rec){const o=document.getElementById('aiOut');if(!o)return;if(!rec){o.innerHTML=empty('กด ✨ วิเคราะห์ทั้งทีม เพื่อเริ่ม');return}const R=rec.res,li=a=>(a||[]).map(x=>`<li>${esc(typeof x==='string'?x:x.t)}${x.ref?` <small class="sub">· ${esc(x.ref)}</small>`:''}</li>`).join('');
  const sel=(document.getElementById('aiP')||{}).value||'';const P=(R.people||[]).filter(p=>!sel||p.nick===sel);
@@ -687,10 +689,10 @@ async function trRun(){if(!aiKey()){toast('ยังไม่ได้ใส่ 
  const {back,data}=aiStats(90),cat=CRSok(),code=Object.fromEntries(Object.entries(back).map(([k,v])=>[v,k])),live=TP().filter(r=>r.c[7]!==TRS.no),taken=new Set(live.map(r=>r.c[1]+'|'+r.c[2]));
  data.alreadyAssigned=live.map(r=>[code[r.c[1]]||'',r.c[2],r.c[7]]);
  const sys='คุณคือที่ปรึกษาพัฒนาบุคลากรทีม Customer Service และ Community ของบริษัทเกมออนไลน์ในไทย วิเคราะห์จากข้อมูล JSON เท่านั้น ห้ามแต่งตัวเลข ถ้าข้อมูลของใครน้อยให้บอกตรง ๆ ใช้รหัสคน (P1,P2..) ตามข้อมูล ตอบภาษาไทย กระชับ สุภาพ สร้างสรรค์\nกฎเลือกคอร์ส: เลือกได้เฉพาะจาก "คลังคอร์ส" ที่ให้ อ้างด้วยรหัส (เช่น C001) ห้ามแต่งคอร์สหรือลิงก์เอง · เลือกให้ตรงงาน CS/Community/เกม และจุดอ่อนหรือจุดเสี่ยงของคนนั้น · ให้ความสำคัญกับคอร์สภาษาไทย · ห้ามเสนอคอร์สที่อยู่ใน alreadyAssigned ของคนเดิมซ้ำ · คนละ 1-3 คอร์ส · ทักษะที่ Backup ไม่ถึง 2 คนให้เสนอคอร์สให้คนที่เหมาะเป็น Backup\nตอบ JSON ตาม schema: {"team":{"summary":"","gaps":[""],"teamCourse":{"id":"","why":""}},"people":[{"code":"P1","s":["จุดแข็ง"],"w":["จุดอ่อน"],"o":["จุดได้เปรียบ"],"t":["จุดเสี่ยง"],"courses":[{"id":"C001","skill":"ชื่อทักษะสั้น ๆ","why":"เหตุผลสั้น ๆ อ้างอิงข้อมูล"}]}]}';
- let res;try{res=JSON.parse(await llm(sys,'ข้อมูลทีม:\n'+JSON.stringify(data)+'\n\nคลังคอร์ส (รหัส|ชื่อ|หมวด|ภาษา):\n'+cat.map(r=>[r.c[0],r.c[1],r.c[4],r.c[5]].join('|')).join('\n')))}catch(e){o.innerHTML=`<p class="bad">วิเคราะห์ไม่สำเร็จ: ${esc(e.message)}</p>`;return}
+ let res;try{res=JSON.parse(await llm(sys+AINOFIELD,'ข้อมูลทีม:\n'+JSON.stringify(data)+'\n\nคลังคอร์ส (รหัส|ชื่อ|หมวด|ภาษา):\n'+cat.map(r=>[r.c[0],r.c[1],r.c[4],r.c[5]].join('|')).join('\n')))}catch(e){o.innerHTML=`<p class="bad">วิเคราะห์ไม่สำเร็จ: ${esc(e.message)}</p>`;return}
  const C=Object.fromEntries(cat.map(r=>[r.c[0],r])),rows=[],sw={at:new Date().toLocaleString('th-TH')+' · '+PROV[aiP()].n,team:res.team||{},people:{}};let bad=0;
- if(sw.team.teamCourse&&!C[sw.team.teamCourse.id])sw.team.teamCourse=null;
- (res.people||[]).forEach(p=>{const n=back[p.code];if(!n)return;sw.people[n]={s:p.s,w:p.w,o:p.o,t:p.t};(p.courses||[]).forEach(c=>{const r=C[c.id];if(!r){bad++;return}if(taken.has(n+'|'+c.id))return;taken.add(n+'|'+c.id);rows.push([today(),n,c.id,r.c[1],r.c[3],c.skill||'',c.why||'',TRS.ai,'','','','',''])})});
+ if(sw.team.teamCourse&&!C[sw.team.teamCourse.id])sw.team.teamCourse=null;sw.team=unCode(sw.team,back);
+ (res.people||[]).forEach(p=>{const n=back[p.code];if(!n)return;sw.people[n]=unCode({s:p.s,w:p.w,o:p.o,t:p.t},back);(p.courses||[]).forEach(c=>{const r=C[c.id];if(!r){bad++;return}if(taken.has(n+'|'+c.id))return;taken.add(n+'|'+c.id);rows.push([today(),n,c.id,r.c[1],r.c[3],c.skill||'',c.why||'',TRS.ai,'','','','',''])})});
  try{await api('saveMod','AI_Plans',null,[today(),myNick(),'90 วัน',JSON.stringify(sw).slice(0,49000),'training']);if(rows.length)await api('addRows','Training_Plans',rows)}catch(e){o.innerHTML=`<p class="bad">บันทึกไม่สำเร็จ: ${esc(e.message||e)}</p>`;return}
  if(rows.length)notifyDiscord(`🤖 AI เสนอคอร์สพัฒนาทีมใหม่ ${rows.length} รายการ รอหัวหน้าอนุมัติในเมนู Training & Skill Matrix`);
  toast(`AI เสนอ ${rows.length} คอร์ส${bad?` · ตัดคอร์สที่ไม่อยู่ในคลังออก ${bad} รายการ`:''}`);load(true)}
@@ -721,7 +723,7 @@ function ask(q){const T=today(),open=D.tasks.filter(t=>t.status!=='เสร็�
 
 VIEWS.log=()=>{head(`ประวัติ<span>การแก้ไข</span>`,'ใครแก้อะไร เมื่อไร · กู้คืนงานที่ลบได้ · สำรองข้อมูลอัตโนมัติทุกคืนในโฟลเดอร์ _Backup');
  v.innerHTML='<div class="t">'+empty('กำลังโหลด…')+'</div>';
- api('getLog').then(L=>{v.innerHTML=`<div class="t tw"><table><thead><tr><th>เวลา</th><th>ผู้ใช้</th><th>การกระทำ</th><th>ชีท</th><th>แถว</th><th>รายละเอียด</th><th></th></tr></thead><tbody>${(L||[]).map(r=>`<tr><td>${esc(r.c[0])}</td><td>${esc(r.c[1])}</td><td>${esc(r.c[2])}</td><td>${esc(r.c[3])}</td><td>${esc(r.c[4])}</td><td style="max-width:420px">${esc(String(r.c[5]).slice(0,160))}</td><td>${r.c[2]==='ลบงาน'?`<button class="btn s" onclick='restore(${JSON.stringify(String(r.c[5]))})'>กู้คืน</button>`:''}</td></tr>`).join('')}</tbody></table>${(L||[]).length?'':empty(isMgr()?'ยังไม่มีประวัติ':'เฉพาะ Manager/Admin')}</div>`})};
+ api('getLog').then(L=>{v.innerHTML=`<div class="t tw"><table><thead><tr><th>เวลา</th><th>ผู้ใช้</th><th>การกระทำ</th><th>ชีท</th><th>แถว</th><th>รายละเอียด</th><th></th></tr></thead><tbody>${(L||[]).map(r=>`<tr><td>${esc(serT(r.c[0]))}</td><td>${esc(r.c[1])}</td><td>${esc(r.c[2])}</td><td>${esc(r.c[3])}</td><td>${esc(r.c[4])}</td><td style="max-width:420px">${esc(String(r.c[5]).slice(0,160))}</td><td>${r.c[2]==='ลบงาน'?`<button class="btn s" onclick='restore(${JSON.stringify(String(r.c[5]))})'>กู้คืน</button>`:''}</td></tr>`).join('')}</tbody></table>${(L||[]).length?'':empty(isMgr()?'ยังไม่มีประวัติ':'เฉพาะ Manager/Admin')}</div>`})};
 async function restore(j){await api('restoreTask',j);toast('กู้คืนแล้ว');load(true)}
 
 VIEWS.set=()=>{head(`ตั้งค่า`,'ระบบดูแลเองได้ ไม่ต้องแก้โค้ด');
@@ -771,7 +773,7 @@ VIEWS.dev=()=>{head(`Dev <span>Tool</span>`,'เปิด/ปิดเมนู 
   <div class="t c6"><h3>ชีทเสริม</h3>${need.map(n=>`<div class="row" style="padding:2px 0"><span style="flex:1">${n}</span><span class="num sub">${n==='Log'?'-':cnt(n)+' แถว'}</span></div>`).join('')}</div>
   <div class="t c12"><h3>เกี่ยวกับระบบ</h3><p class="sub">เวอร์ชันเว็บ ${VER} · ผู้ใช้ ${esc(D.me.email)} (${D.me.role}) · โฮสต์ GitHub Pages · ข้อมูล Google Sheets · คิวรอส่ง ${JSON.parse(LS.get('tc-q','[]')).length} รายการ</p></div></div>`}
  v.innerHTML=h};
-const VER='1.2 (07/12/2569)';
+const VER='1.7.2 (08/12/2569)';
 function permRows(){const map={};(D.mods.Permissions||[]).forEach(r=>map[r.c[0]]=[...r.c]);
  document.querySelectorAll('.pm,.pa').forEach(c=>{const k=c.dataset.k;if(!map[k]){const isA=k.startsWith('act:');map[k]=[k,isA?'action':'menu','ใช่','ใช่','ใช่','ใช่','']}map[k][+c.dataset.i]=c.checked?'ใช่':'ไม่'});
  return Object.values(map).map(r=>{while(r.length<7)r.push('');return r.map(x=>x??'')})}
@@ -810,7 +812,10 @@ function modal(title,body,foot){dlg.innerHTML=`<div class="dh"><h2>${title}</h2>
 function modForm(n,row,pre){if(n==='Handover'&&!row&&!pre)return hoForm();const m=MOD[n],r=row?D.mods[n].find(x=>x.row===row):null,c=r?r.c:(pre||[]);
  modal((row?'แก้ไข: ':'เพิ่ม: ')+esc(m.t),`<div class="form">${m.f.map((f,i)=>field(f,c[i]??(f[1]==='d'&&i===0&&!row?today():''),i)).join('')}</div>`,
  `${row?`<button class="btn d" onclick="delMod('${n}',${row})">ลบ</button><span style="flex:1"></span>`:''}<button class="btn" onclick="dlg.close()">ยกเลิก</button><button class="btn p" onclick="saveModForm('${n}',${row||'null'})">บันทึก</button>`)}
-async function saveModForm(n,row){const m=MOD[n],c=m.f.map((f,i)=>document.getElementById('f'+i).value);dlg.close();
+const MREQ={Leave:[0,2,3],Incidents:[1]};
+async function saveModForm(n,row){const m=MOD[n],c=m.f.map((f,i)=>document.getElementById('f'+i).value);
+ const miss=(MREQ[n]||[]).filter(i=>!String(c[i]||'').trim());if(miss.length)return toast('กรอกให้ครบก่อนบันทึก: '+miss.map(i=>m.f[i][0]).join(', '));
+ if(n==='Incidents'&&c[5]==='ปิดแล้ว'&&!c[6])c[6]=today();dlg.close();
  try{await api('saveMod',n,row,c);modHook(n,row,c);toast('บันทึกแล้ว');load(true)}catch(e){if(DEMO)return toast(e.message||e);queue(['saveMod',n,row,c]);toast('ยังไม่ได้บันทึก จะลองใหม่อัตโนมัติ: '+(e.message||e))}}
 async function delMod(n,row){if(!confirm('ลบรายการนี้? (ดูย้อนหลังได้ในประวัติการแก้ไข)'))return;dlg.close();await api('deleteMod',n,row);toast('ลบแล้ว');load(true)}
 
@@ -933,7 +938,7 @@ async function chatDo(){const A=CHP;CHP=null;let n=0,skip=[];
   catch(e){skip.push((a.id||a.detail)+' ('+(e.message||e)+')')}}
  CH.push({r:'a',t:`ทำแล้ว ${n} รายการค่ะ`+(skip.length?'\nข้าม: '+skip.join(', '):'')});chatDraw();load(true)}
 
-/* ---- Dev Tool › ตั้งเวลาแจ้งเตือน (ชีท Schedules ในไฟล์ระบบ · GitHub Actions อ่านทุก 15 นาที) ---- */
+/* ---- Dev Tool › ตั้งเวลาแจ้งเตือน (ชีท Schedules ในไฟล์ระบบ · GitHub Actions อ่านทุก 10 นาที) ---- */
 const SCH_T=['สรุปเช้า','สรุปเย็น','สรุปสัปดาห์','รายงานเดือน','เตือนงานเลยกำหนด','ข้อความกำหนดเอง','สรุปบั๊กสัปดาห์'],
  SCH_D=['จันทร์–ศุกร์','ทุกวัน','ทุกจันทร์','ทุกอังคาร','ทุกพุธ','ทุกพฤหัส','ทุกศุกร์','ทุกเสาร์','ทุกอาทิตย์','วันที่ 1 ทุกเดือน'],
  SCH_C=['อีเมล','Discord','อีเมล + Discord'],SCH_R=['ทั้งทีม','Manager + Admin','เจ้าของงาน','รายคน'];
@@ -948,7 +953,7 @@ function schView(){const S=D.mods.Schedules||[],last=cfgGet('cronLast');
 const schRow=row=>(D.mods.Schedules||[]).find(r=>r.row===row);
 async function schPut(row,c,msg){try{await api('saveMod','Schedules',row||null,c.map(x=>x==null?'':x));toast(msg||'บันทึกแล้ว');load(true)}catch(e){toast('บันทึกไม่สำเร็จ: '+(e.message||e))}}
 async function schSeed(){try{await api('addRows','Schedules',SCH_DEF);toast('ใส่ชุดเริ่มต้นแล้ว');load(true)}catch(e){toast('ไม่สำเร็จ: '+(e.message||e))}}
-function schTest(row){const c=[...schRow(row).c];while(c.length<11)c.push('');c[8]='ใช่';schPut(row,c,'ตั้งให้ส่งทดสอบแล้ว ระบบจะส่งภายใน ~15 นาที')}
+function schTest(row){const c=[...schRow(row).c];while(c.length<11)c.push('');c[8]='ใช่';schPut(row,c,'ตั้งให้ส่งทดสอบแล้ว ระบบจะส่งภายใน ~10 นาที')}
 function schToggle(row){const c=[...schRow(row).c];while(c.length<11)c.push('');c[6]=c[6]==='เปิด'?'ปิด':'เปิด';schPut(row,c)}
 async function schDel(row){if(!confirm('ลบการแจ้งเตือน "'+schRow(row).c[0]+'" ?'))return;try{await api('deleteMod','Schedules',row);toast('ลบแล้ว');load(true)}catch(e){toast('ลบไม่สำเร็จ: '+(e.message||e))}}
 function schForm(row){const c=row?schRow(row).c:['','สรุปเช้า','จันทร์–ศุกร์',"'09:00",'อีเมล','ทั้งทีม','เปิด','','','',''];
@@ -975,7 +980,7 @@ const nowStr=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,16).replace('
 const dayAdd=(s,o)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+o);return d.toISOString().slice(0,10)};
 const THD=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์'];
 
-/* ---- คิวอีเมล (GitHub Actions ส่งภายใน ~15 นาที) ---- */
+/* ---- คิวอีเมล (GitHub Actions ส่งภายใน ~10 นาที) ---- */
 async function nq(kind,to,subj,body){if(DEMO||!D||!to)return;const key={'งานใหม่':'notifyTask','ส่งต่อกะ':'notifyHandover','ประกาศ':'notifyAnnounce','ขอลา':'notifyLeave'}[kind];if(key&&!setOn(key))return;
  try{await api('saveMod','Notify_Queue',null,["'"+nowStr(),kind,to,subj,String(body).slice(0,1500),'รอส่ง','',myNick()||D.me.email])}catch(e){}}
 function taskNotify(x,old){if(!x||!x.owner||x.owner===myNick())return;if(old&&old.owner===x.owner)return;
@@ -1012,7 +1017,7 @@ function hoForm(){const me=myNick(),act=actNames(),h=new Date(Date.now()+7*36e5)
  `<span style="flex:1"></span><button class="btn" onclick="dlg.close()">ยกเลิก</button><button class="btn p" onclick="hoSave()">ส่งต่อ + แจ้งผู้รับ</button>`);hoList()}
 function hoList(){const n=hF.value,L=D.tasks.filter(t=>t.owner===n&&t.status!=='เสร็จ').sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
  hL.innerHTML=L.map(t=>`<label class="it" style="display:flex;cursor:pointer;color:var(--tx)"><input type="checkbox" class="hC" value="${t.row}" style="width:auto" ${t.status!=='ยังไม่เริ่ม'||late(t)?'checked':''}><div class="m">${esc(t.detail)}<small>${esc(t.status)} · กำหนด ${fmtD(t.due)||'-'}</small></div>${late(t)?chip('เลย '+lateDays(t)+' วัน','var(--r)'):t.priority==='ด่วน'?chip('ด่วน','var(--r)'):''}</label>`).join('')||empty('ไม่มีงานค้าง')}
-async function hoSave(){const to=hT.value,from=hF.value,sh=hS.value;if(!to)return toast('เลือกผู้รับ');const T=[...document.querySelectorAll('.hC:checked')].map(x=>D.tasks.find(t=>t.row===+x.value)).filter(Boolean),mv=hM.value==='move',warn=hW.value.trim();
+async function hoSave(){const to=hT.value,from=hF.value,sh=hS.value;if(!to)return toast('เลือกผู้รับ');if(to===from)return toast('ผู้ส่งกับผู้รับต้องเป็นคนละคน');const T=[...document.querySelectorAll('.hC:checked')].map(x=>D.tasks.find(t=>t.row===+x.value)).filter(Boolean),mv=hM.value==='move',warn=hW.value.trim();
  if(!T.length&&!warn)return toast('ติ๊กงาน หรือใส่เรื่องต้องระวังอย่างน้อย 1 อย่าง');dlg.close();
  try{const cases=T.map(t=>`${t.id||'#'+t.row} · ${t.detail}`).join('\n');
   await api('saveMod','Handover',null,[today(),sh,from,to,cases,warn,'','ส่ง '+nowStr()+(mv?' · โอนงาน':'')]);
@@ -1097,7 +1102,7 @@ const MODX={
 /* ---- Dev Tool: ตั้งค่าแจ้งเตือนทันที / ขั้นต่ำกะ / ท้ายแคปชัน ---- */
 function notifSet(){const K=[['notifyTask','📌 ได้งานใหม่ / ถูกมอบงาน (ส่งถึงผู้รับงาน)'],['notifyHandover','📥 มีงานส่งต่อระหว่างกะ (ส่งถึงผู้รับ)'],['notifyAnnounce','📣 มีประกาศใหม่ (ทั้งทีม) + เตือนคนที่ยังไม่รับทราบเช้าวันถัดไป'],['notifyLeave','🗓️ มีคำขอลา (ส่งถึง Manager + Admin พร้อมเตือนชนกะ)']];
  const sv=(k,val)=>`saveSetting('${k}',${val}).then(()=>{toast('บันทึกแล้ว');load(true)}).catch(e=>toast('ไม่สำเร็จ: '+(e.message||e)))`;
- return `<div class="t" style="margin-bottom:14px"><h3>แจ้งเตือนทันทีทางอีเมล · ส่งภายใน ~15 นาที</h3>${K.map(([k,l])=>`<label style="display:flex;gap:10px;align-items:center;padding:5px 0;color:var(--tx)"><span class="sw"><input type="checkbox" ${setOn(k)?'checked':''} onchange="${sv(k,"this.checked?'เปิด':'ปิด'")}"><i></i></span>${l}</label>`).join('')}
+ return `<div class="t" style="margin-bottom:14px"><h3>แจ้งเตือนทันทีทางอีเมล · ส่งภายใน ~10 นาที</h3>${K.map(([k,l])=>`<label style="display:flex;gap:10px;align-items:center;padding:5px 0;color:var(--tx)"><span class="sw"><input type="checkbox" ${setOn(k)?'checked':''} onchange="${sv(k,"this.checked?'เปิด':'ปิด'")}"><i></i></span>${l}</label>`).join('')}
  <div class="form" style="margin-top:12px"><label>ขั้นต่ำคนต่อกะ (ใช้เตือนคนไม่พอ)<input type="number" min="1" value="${minShift()}" onchange="${sv('minPerShift','this.value')}"></label><span></span>
  <label class="w">ข้อความท้ายแคปชัน (AI ร่างแคปชันเติมท้ายให้ทุกครั้ง)<textarea id="ctl" style="min-height:120px">${esc(cfgGet('captionTail')||'')}</textarea></label><div><button class="btn s" onclick="${sv('captionTail','ctl.value')}">บันทึกข้อความท้าย</button></div></div></div>`}
 
