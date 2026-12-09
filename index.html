@@ -150,7 +150,8 @@ aside{overflow-x:hidden;overflow-y:auto;scrollbar-width:none}aside::-webkit-scro
 <script>
 /* ===== Backend: Google Sheets API ตรงจากเบราว์เซอร์ (ไม่ใช้ Apps Script) ===== */
 const CFG={clientId:'730724941237-bckstjba2u8lgncckjejuopme8c959vu.apps.googleusercontent.com',sheetId:'1tnVRdBpljvghiGTUfnCkf_ufjOCiNDv9qNy08NJwivI',files:{people:'1FAHI2iRnEmFo_hqjKFphRXPnRV_BBJ0pob1ak-WhrdE',sys:'1oA3Abc294S87Aa8YNcR4jtg3IUnnYvnf0pgKfthpyMQ'},
- scope:'https://www.googleapis.com/auth/spreadsheets openid email'};
+ scope:'https://www.googleapis.com/auth/spreadsheets openid email',
+ authUrl:''/* ลิงก์ Web app ของ Apps Script "TCC ตัวกลางล็อกอิน" · ว่าง = ซ่อนการล็อกอินด้วยอีเมล+รหัสผ่าน */};
 /* ---------- แอปมือถือ (PWA) · วิดเจ็ต Windows 11 · หน้าต่างลอยมุมจอ ---------- */
 let PIPW=null,_bip=null;
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -186,7 +187,7 @@ function pipDraw(){if(!PIPW)return;const s=sumData()||{open:'-',late:'-',today:'
 
 const MODS=[["Recurring", ["ชื่องาน", "ทีม", "ประเภท", "ผู้รับผิดชอบ", "ความสำคัญ", "รอบ", "วัน", "สถานะ", "สร้างล่าสุด", "Note"]], ["Notify_Queue", ["เวลา", "ชนิด", "ถึง", "หัวข้อ", "ข้อความ", "สถานะ", "ส่งเมื่อ", "Note"]], ["Holidays", ["วันที่", "ชื่อวันหยุด", "ประเภท", "ที่มา", "Note"]], ["AI_Plans", ["วันที่", "ผู้วิเคราะห์", "ช่วงข้อมูล", "ผลวิเคราะห์ (JSON)", "Note"]], ["Comments", ["วันที่", "รหัสงาน", "ผู้เขียน", "ข้อความ", "หัวหน้าช่วย", "Note"]], ["CheckIn", ["วันที่", "ชื่อ", "พลังงาน (1-5)", "ภาระงาน (1-5)", "สัปดาห์นี้ทำอะไร", "ติดปัญหา", "ต้องการให้ช่วย", "Note"]], ["OneOnOne", ["วันที่", "ชื่อ", "หัวข้อที่คุย", "สิ่งที่ตกลง", "ติดตามวันที่", "สถานะ", "Note"]], ["Shifts", ["วันที่", "ชื่อ", "กะ", "Note"]], ["Leave", ["วันที่เริ่ม", "วันที่สิ้นสุด", "ชื่อ", "ประเภท", "เหตุผล", "สถานะ", "Note"]], ["Handover", ["วันที่", "จากกะ", "ผู้ส่ง", "ผู้รับ", "เคสค้าง", "เรื่องต้องระวัง", "รับทราบ", "Note"]], ["Incidents", ["วันที่", "หัวข้อ", "ระดับ", "รายละเอียด", "ผู้รับผิดชอบ", "สถานะ", "ปิดเมื่อ", "สรุปหลังปิด", "Note"]], ["Announce", ["วันที่", "หัวข้อ", "ข้อความ", "ปักหมุด", "ผู้ประกาศ", "อ่านแล้ว", "Note"]], ["KB", ["หมวด", "หัวข้อ", "คำตอบ", "ใช้ไปแล้ว (ครั้ง)", "อัปเดตล่าสุด", "Note"]], ["Feedback", ["วันที่", "ประเภท", "หัวข้อ", "รายละเอียด", "จำนวนผู้เล่น", "สถานะ", "ผู้แจ้ง", "Note"]], ["Content", ["วันที่โพสต์", "ช่องทาง", "หัวข้อ", "สถานะ", "ผู้รับผิดชอบ", "Engagement", "Note"]], ["VIP", ["ชื่อผู้เล่น / ID", "ระดับ", "เรื่อง", "ผู้ดูแล", "ติดตามวันที่", "สถานะ", "Note"]], ["OKR", ["ไตรมาส", "เป้าหมาย", "ตัวชี้วัด", "เป้า", "ทำได้", "เจ้าของ", "Note"]], ["Kudos", ["วันที่", "จาก", "ถึง", "ข้อความ", "Note"]], ["Skills", ["ชื่อ", "ทักษะ", "ระดับ (1-5)", "สอนคนอื่นได้", "Note"]], ["Workload", ["ประเภทงาน", "นาทีต่อชิ้น", "จำนวนต่อเดือน", "Note"]], ["Users", ["อีเมล", "ชื่อเล่น", "สิทธิ์ (Manager/Admin/Staff)", "สถานะ (Active/ปิด)", "เข้าล่าสุด", "Note"]], ["Settings", ["คีย์", "ค่า", "Note"]], ["Permissions", ["คีย์", "ชนิด (menu/action)", "เปิดใช้", "Manager", "Admin", "Staff", "Note"]], ["Log", ["เวลา", "ผู้ใช้", "การกระทำ", "ชีท", "แถว", "รายละเอียด", "Note"]], ["Courses", ["รหัส", "ชื่อคอร์ส", "แหล่ง", "ลิงก์", "หมวด", "ภาษา", "ระดับ", "ฟรีแบบไหน", "สถานะ", "ตรวจลิงก์ล่าสุด", "Note"]], ["Schedules", ["ชื่อ", "ชนิด", "วัน", "เวลา", "ช่องทาง", "ผู้รับ", "เปิด", "ข้อความ", "ส่งทันที", "ส่งล่าสุด", "Note"]], ["Training_Plans", ["วันที่เสนอ", "ชื่อ", "รหัสคอร์ส", "ชื่อคอร์ส", "ลิงก์", "ทักษะที่พัฒนา", "เหตุผล (AI)", "สถานะ", "กำหนดเสร็จ", "ความคืบหน้า (%)", "ผู้อนุมัติ", "ใบประกาศ", "Note"]]];
 const TCOLS=['date','team','type','detail','owner','priority','due','status','done','late','id','note'];const newId=()=>'T'+new Date(Date.now()+7*36e5).toISOString().slice(2,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
-let TOKEN=null,EMAIL='',_tc=null,TEXP=0;
+let TOKEN=null,EMAIL='',_tc=null,TEXP=0,AUTHM='';
 const FMAP={Skills:'people',Courses:'people',Training_Plans:'people',AI_Plans:'people',Schedules:'sys',Users:'sys',Settings:'sys',Permissions:'sys',Log:'sys','Change Log':'sys',Recurring:'sys',Notify_Queue:'sys'};
 const SA=f=>'https://sheets.googleapis.com/v4/spreadsheets/'+(f?CFG.files[f]:CFG.sheetId);const SAPI=SA();
 const fOf=rg=>FMAP[(String(rg).match(/^'([^']+)'/)||[])[1]]||'';
@@ -194,13 +195,15 @@ const MOB=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 function loginRedirect(prompt){const u=location.origin+location.pathname;location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:CFG.clientId,redirect_uri:u,response_type:'token',scope:CFG.scope,include_granted_scopes:'true',prompt:prompt||'',...(EMAIL?{login_hint:EMAIL}:{})});return new Promise(()=>{})}
 function login(prompt){if(MOB)return loginRedirect(prompt);return new Promise((ok,no)=>{_tc=_tc||google.accounts.oauth2.initTokenClient({client_id:CFG.clientId,scope:CFG.scope,callback:()=>{}});
  _tc.callback=r=>{if(r.error)return no(r);TOKEN=r.access_token;TEXP=Date.now()+(r.expires_in-120)*1000;saveTok();ok()};_tc.error_callback=no;_tc.requestAccessToken({prompt:prompt||'',login_hint:EMAIL||undefined})})}
-function saveTok(){LS.set('tc-tok',JSON.stringify({t:TOKEN,x:TEXP,e:EMAIL}))}
-function logout(){try{google.accounts.oauth2.revoke(TOKEN,()=>{})}catch(e){}localStorage.removeItem('tc-tok');location.reload()}
+function saveTok(){LS.set('tc-tok',JSON.stringify({t:TOKEN,x:TEXP,e:EMAIL,m:AUTHM}))}
+function logout(){if(AUTHM!=='pw')try{google.accounts.oauth2.revoke(TOKEN,()=>{})}catch(e){}localStorage.removeItem('tc-tok');location.reload()}
 function rnwShow(msg){let b=document.getElementById('rnw');if(!b){b=document.createElement('div');b.id='rnw';b.className='toast';b.style.cssText='position:fixed;bottom:78px;left:50%;transform:translateX(-50%);z-index:50';document.body.appendChild(b)}b.innerHTML=esc(msg)+' <button class="btn p s" onclick="renew()">ต่ออายุ (คลิกเดียว)</button>'}
 const expired=()=>!DEMO&&(!TOKEN||Date.now()>TEXP);
-async function renew(){try{await login('');document.getElementById('rnw')?.remove();const n=await flushQ();toast(n?'ต่ออายุแล้ว · บันทึกรายการที่ค้างไว้ '+n+' รายการแล้ว':'ต่ออายุการเข้าระบบแล้ว');load(true)}catch(e){rnwShow('การเข้าระบบหมดอายุ · งานที่กดบันทึกไว้จะถูกบันทึกให้เองหลังต่ออายุ');throw e}}
+async function renew(){try{await (AUTHM==='pw'?pwRelogin():login(''));document.getElementById('rnw')?.remove();const n=await flushQ();toast(n?'ต่ออายุแล้ว · บันทึกรายการที่ค้างไว้ '+n+' รายการแล้ว':'ต่ออายุการเข้าระบบแล้ว');load(true)}catch(e){rnwShow('การเข้าระบบหมดอายุ · งานที่กดบันทึกไว้จะถูกบันทึกให้เองหลังต่ออายุ');throw e}}
 setInterval(()=>{if(!D||DEMO||!TOKEN||!TEXP)return;const left=TEXP-Date.now();if(left<5*60e3&&left>0&&!document.getElementById('rnw'))rnwShow('การเข้าระบบจะหมดอายุในอีกไม่กี่นาที · กดต่ออายุไว้ก่อนได้เลย')},30000);
-async function gf(url,opt={},retry=true){if(DEMO)throw new Error('โหมดสาธิต: ไม่เชื่อมชีทจริง');if(!TOKEN||Date.now()>TEXP)await renew();const r=await fetch(url,{...opt,headers:{Authorization:'Bearer '+TOKEN,'Content-Type':'application/json'}});
+async function gf(url,opt={},retry=true){if(DEMO)throw new Error('โหมดสาธิต: ไม่เชื่อมชีทจริง');if(!TOKEN||Date.now()>TEXP)await renew();
+ if(AUTHM==='pw')return gfPw(url,opt,retry);
+ const r=await fetch(url,{...opt,headers:{Authorization:'Bearer '+TOKEN,'Content-Type':'application/json'}});
  if(r.status===401&&retry){TOKEN=null;return gf(url,opt,false)}const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);return j}
 const serT=v=>{if(typeof v!=='number')return v??'';const d=new Date(Date.UTC(1899,11,30)+Math.round(v*864e5));return d.toISOString().slice(0,16).replace('T',' ')};const ser=v=>{if(typeof v!=='number')return v??'';const d=new Date(Date.UTC(1899,11,30)+Math.round(v*864e5));return d.toISOString().slice(0,10)};
 const isoDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -755,11 +758,11 @@ VIEWS.dev=()=>{head(`Dev <span>Tool</span>`,'เปิด/ปิดเมนู 
   ${orderedNav().flatMap(([g,a])=>a.filter(x=>x[0]!=='dev').map((x,ix,arr)=>{const k=x[0],m=k.startsWith('m:')?MOD[k.slice(2)]:null,r=permRow(k),def=MENU_DEF[k]||ROLES;
    return `<tr><td class="sub">${g}</td><td><button class="btn s" title="เลื่อนขึ้น" ${ix?'':'disabled'} onclick="moveMenu('${k}',-1)">▲</button> <button class="btn s" title="เลื่อนลง" ${ix<arr.length-1?'':'disabled'} onclick="moveMenu('${k}',1)">▼</button></td><td>${svg(m?m.i:x[1]).replace('<svg','<svg style="width:16px;vertical-align:-3px"')} ${m?m.t:x[2]}</td><td><label class="sw"><input type="checkbox" class="pm" data-k="${k}" data-i="2" onchange="permDirty()" ${yes(r,2,true)?'checked':''}><i></i></label></td>${ROLES.map((ro,j)=>`<td><input type="checkbox" class="pm" data-k="${k}" data-i="${3+j}" onchange="permDirty()" style="width:auto" ${r?(r.c[3+j]!=='ไม่'?'checked':''):(def.includes(ro)?'checked':'')}></td>`).join('')}</tr>`})).join('')}</tbody></table>
   <div class="bar2" style="margin-top:12px"><button class="btn p" onclick="savePerms()">บันทึกสิทธิ์เมนู</button><button class="btn" onclick="document.querySelectorAll('.pm[data-i=&quot;2&quot;]').forEach(c=>c.checked=true);permDirty()">เปิดทุกเมนู</button><button class="btn" onclick="document.querySelectorAll('.pm[data-i=&quot;2&quot;]').forEach(c=>c.checked=false);permDirty()">ปิดทุกเมนู</button><button class="btn" onclick="resetPerms()">คืนค่าเริ่มต้น</button></div></div>`}
- else if(tab==='users'){const U=D.mods.Users||[];
-  h+=`<div class="t tw"><div class="bar2"><button class="btn p" onclick="modForm('Users',null,['','','Staff','Active'])">+ เพิ่มผู้ใช้</button><span class="sub">ถ้ายังไม่มีผู้ใช้ในตารางนี้ ทุกคนที่ล็อกอินได้จะเป็น Admin ชั่วคราว · ตอนนี้แอปอยู่โหมด Testing คนใหม่ต้องเพิ่มใน Google Cloud ด้วย (บอกโพนี่)</span></div>
-  <table><thead><tr><th>อีเมล</th><th>ชื่อเล่น</th><th>สิทธิ์</th><th>สถานะ</th><th>เข้าล่าสุด</th><th></th></tr></thead><tbody>${U.map(r=>`<tr><td>${esc(r.c[0])}</td><td>${r.c[1]?av(r.c[1])+' '+esc(r.c[1]):''}</td>
+ else if(tab==='users'){const U=D.mods.Users||[];pwStatus();
+  h+=`<div class="t tw"><div class="bar2"><button class="btn p" onclick="modForm('Users',null,['','','Staff','Active'])">+ เพิ่มผู้ใช้</button><span class="sub">ถ้ายังไม่มีผู้ใช้ในตารางนี้ ทุกคนที่ล็อกอินได้จะเป็น Admin ชั่วคราว · ${CFG.authUrl?'เข้าด้วยอีเมลบริษัท: เพิ่มผู้ใช้ แล้วกด 🔑 ตั้งรหัสชั่วคราว ส่งให้เจ้าตัวทางแชทส่วนตัว · เข้าด้วย Google: ต้องเพิ่มใน Test users ของ Google Cloud ด้วย':'ตอนนี้แอปอยู่โหมด Testing คนใหม่ต้องเพิ่มใน Google Cloud ด้วย (บอกโพนี่)'}</span></div>
+  <table><thead><tr><th>อีเมล</th><th>ชื่อเล่น</th><th>สิทธิ์</th><th>สถานะ</th><th>เข้าล่าสุด</th>${CFG.authUrl?'<th>รหัสผ่าน</th>':''}<th></th></tr></thead><tbody>${U.map(r=>`<tr><td>${esc(r.c[0])}</td><td>${r.c[1]?av(r.c[1])+' '+esc(r.c[1]):''}</td>
    <td><select style="width:auto" onchange="setUser(${r.row},2,this.value)">${ROLES.map(x=>`<option ${x===r.c[2]?'selected':''}>${x}</option>`).join('')}</select></td>
-   <td>${r.c[3]==='ปิด'?chip('ปิดสิทธิ์','var(--r)'):chip('Active','var(--g)')}</td><td class="sub">${esc(serT(r.c[4]))}</td>
+   <td>${r.c[3]==='ปิด'?chip('ปิดสิทธิ์','var(--r)'):chip('Active','var(--g)')}</td><td class="sub">${esc(serT(r.c[4]))}</td>${pwCell(r.c[0])}
    <td><button class="btn s ${r.c[3]==='ปิด'?'':'d'}" onclick="setUser(${r.row},3,'${r.c[3]==='ปิด'?'Active':'ปิด'}')">${r.c[3]==='ปิด'?'คืนสิทธิ์':'ถอดสิทธิ์'}</button> <button class="btn s" onclick="modForm('Users',${r.row})">แก้ไข</button></td></tr>`).join('')}</tbody></table>${U.length?'':empty('ยังไม่มีผู้ใช้ กด + เพิ่มผู้ใช้')}
   <p class="sub">ยังไม่ได้ผูกบัญชี: ${D.team.filter(p=>p.status==='Active'&&!U.some(r=>r.c[1]===p.nick)).map(p=>esc(p.nick)).join(', ')||'-'}</p></div>`}
  else if(tab==='acts'){h+=`<div class="t tw"><table><thead><tr><th>การกระทำ</th>${ROLES.map(r=>`<th>${r}</th>`).join('')}</tr></thead><tbody>${ACTS.map(([k,l,def])=>{const r=permRow('act:'+k);return `<tr><td>${l}</td>${ROLES.map((ro,j)=>`<td><input type="checkbox" class="pa" data-k="act:${k}" data-i="${3+j}" style="width:auto" ${r?(r.c[3+j]==='ใช่'?'checked':''):(def.includes(ro)?'checked':'')}></td>`).join('')}</tr>`}).join('')}</tbody></table>
@@ -781,7 +784,7 @@ VIEWS.dev=()=>{head(`Dev <span>Tool</span>`,'เปิด/ปิดเมนู 
   <div class="t c6"><h3>ชีทเสริม</h3>${need.map(n=>`<div class="row" style="padding:2px 0"><span style="flex:1">${n}</span><span class="num sub">${n==='Log'?'-':cnt(n)+' แถว'}</span></div>`).join('')}</div>
   <div class="t c12"><h3>เกี่ยวกับระบบ</h3><p class="sub">เวอร์ชันเว็บ ${VER} · ผู้ใช้ ${esc(D.me.email)} (${D.me.role}) · โฮสต์ GitHub Pages · ข้อมูล Google Sheets · คิวรอส่ง ${JSON.parse(LS.get('tc-q','[]')).length} รายการ</p></div></div>`}
  v.innerHTML=h};
-const VER='1.7.5 (09/12/2569)';
+const VER='1.8.0 (09/12/2569)';
 function permRows(){const map={};(D.mods.Permissions||[]).forEach(r=>map[r.c[0]]=[...r.c]);
  document.querySelectorAll('.pm,.pa').forEach(c=>{const k=c.dataset.k;if(!map[k]){const isA=k.startsWith('act:');map[k]=[k,isA?'action':'menu','ใช่','ใช่','ใช่','ใช่','']}map[k][+c.dataset.i]=c.checked?'ใช่':'ไม่'});
  return Object.values(map).map(r=>{while(r.length<7)r.push('');return r.map(x=>x??'')})}
@@ -892,7 +895,7 @@ theme();V=LS.get('tc-view','dash');head('Team Command <span>Center</span>','ท�
 v.innerHTML=`<div class="t" style="max-width:460px;margin:40px auto;text-align:center"><div class="logo" style="margin:0 auto 14px;width:56px;height:56px;font-size:20px">TC</div><h2 style="margin:0 0 6px">เข้าสู่ระบบ</h2><p class="sub">ใช้บัญชี Google ที่ได้รับสิทธิ์เข้าไฟล์ทีมเท่านั้น</p><button class="btn p" id="lg" style="width:100%;padding:12px;margin-top:6px">🔐 เข้าสู่ระบบด้วย Google</button><button class="btn" id="dm" style="width:100%;padding:12px;margin-top:10px">🎬 โหมดสาธิต <small class="sub">· ดูตัวอย่างด้วยข้อมูลสมมติ ไม่ต้องล็อกอิน</small></button><p class="sub" id="lge"></p></div>`;
 if(/access_token=/.test(location.hash)){const q=new URLSearchParams(location.hash.slice(1));LS.set('tc-tok',JSON.stringify({t:q.get('access_token'),x:Date.now()+((+q.get('expires_in')||3600)-120)*1000,e:''}));history.replaceState(null,'',location.pathname)}
 else if(/error=/.test(location.hash)){history.replaceState(null,'',location.pathname)}
-{const sv=JSON.parse(LS.get('tc-tok','null')||'null');if(sv&&sv.t&&Date.now()<sv.x){TOKEN=sv.t;TEXP=sv.x;EMAIL=sv.e||'';head('กำลังโหลด…','');v.innerHTML='<div class="t">'+empty('กำลังโหลดข้อมูล…')+'</div>';load().catch(()=>{localStorage.removeItem('tc-tok');location.reload()})}}
+{const sv=JSON.parse(LS.get('tc-tok','null')||'null');if(sv&&sv.t&&Date.now()<sv.x){TOKEN=sv.t;TEXP=sv.x;EMAIL=sv.e||'';AUTHM=sv.m||'';head('กำลังโหลด…','');v.innerHTML='<div class="t">'+empty('กำลังโหลดข้อมูล…')+'</div>';load().catch(()=>{localStorage.removeItem('tc-tok');location.reload()})}}
 /* ===================== AI ทั้งระบบ (เสนอผู้รับงาน / แชทสั่งงาน / ตั้งเวลาแจ้งเตือน) ===================== */
 const pj=s=>{const m=String(s).replace(/```json|```/g,'').match(/\{[\s\S]*\}/);if(!m)throw new Error('AI ตอบไม่เป็นรูปแบบที่อ่านได้');return JSON.parse(m[0])};
 const actNames=()=>D.team.filter(p=>p.status==='Active').map(p=>p.nick);
@@ -1178,6 +1181,69 @@ const DBE={getAll:()=>JSON.parse(JSON.stringify(DEMO_D)),log(){},getLog:()=>[],s
  savePerms(){throw new Error('โหมดสาธิต: Dev Tool บันทึกไม่ได้')}};
 window.MOCK=(fn,a)=>DEMO?Promise.resolve().then(()=>DBE[fn](...a)):BE[fn](...a);
 async function startDemo(){DEMO=true;DEMO_D=demoBuild();TOKEN=null;V='dash';_lastV=null;head('กำลังเปิดโหมดสาธิต…','');await load();toast('เข้าสู่โหมดสาธิตแล้ว · ข้อมูลเป็นตัวอย่างทั้งหมด')}
+
+/* ===================== ล็อกอินด้วยอีเมลบริษัท + รหัสผ่าน (ผ่าน Apps Script "TCC ตัวกลางล็อกอิน") ===================== */
+const AERR={bad_login:'อีเมลหรือรหัสผ่านไม่ถูกต้อง',no_password:'บัญชีนี้ยังไม่ได้ตั้งรหัสผ่าน · ขอรหัสชั่วคราวจาก Admin',locked:'ใส่รหัสผิดหลายครั้ง บัญชีถูกล็อกชั่วคราว',temp_expired:'รหัสชั่วคราวหมดอายุแล้ว · ขอรหัสใหม่จาก Admin',
+ not_allowed:'อีเมลนี้ไม่มีสิทธิ์เข้าระบบ',bad_old:'รหัสผ่านเดิมไม่ถูกต้อง',weak:'รหัสผ่านใหม่ยังไม่ผ่านเงื่อนไข',session:'การเข้าระบบหมดอายุ กรุณาเข้าใหม่',must_change:'ต้องเปลี่ยนรหัสผ่านก่อนใช้งาน',
+ forbidden:'เฉพาะ Admin / Manager',forbidden_path:'ไม่อนุญาตให้เข้าถึงไฟล์นี้',bad_request:'คำขอไม่ถูกต้อง',bad_action:'คำขอไม่ถูกต้อง',bad_method:'คำขอไม่ถูกต้อง',server:'ตัวกลางขัดข้อง'};
+async function authCall(o){let r;try{r=await fetch(CFG.authUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)})}catch(e){throw new Error('ติดต่อตัวกลางไม่ได้ · ตรวจอินเทอร์เน็ตแล้วลองใหม่')}
+ let j;try{j=await r.json()}catch(e){throw new Error('ตัวกลางตอบกลับผิดรูปแบบ ('+r.status+')')}
+ if(!j.ok){let m=AERR[j.err]||j.msg||j.err;if(j.err==='locked'&&j.extra)m+=' · ลองใหม่ในอีก '+j.extra+' นาที';if(j.err==='weak'&&j.extra)m=j.extra;const e=new Error(m);e.code=j.err;throw e}return j}
+async function gfPw(url,opt,retry){const u=new URL(url);let j;
+ try{j=await authCall({a:'sheets',s:TOKEN,method:opt.method||'GET',path:u.pathname+u.search,body:opt.body})}
+ catch(e){if((e.code==='session'||e.code==='must_change')&&retry){TOKEN=null;TEXP=0;await renew();return gfPw(url,opt,false)}throw e}
+ if(j.status>=400)throw new Error((j.body&&j.body.error&&j.body.error.message)||('Sheets '+j.status));return j.body}
+function pwSet(j){AUTHM='pw';TOKEN=j.s;TEXP=j.exp-120000;EMAIL=j.email;saveTok()}
+const pwRule='อย่างน้อย 8 ตัว · มีทั้งตัวอักษรและตัวเลข · ไม่ซ้ำรหัสเดิม · ไม่มีชื่ออีเมลอยู่ในรหัส';
+function pwForm(){return `<form id="pwF" onsubmit="event.preventDefault();pwLogin()" style="text-align:left;margin-top:14px">
+ <label class="sub">อีเมลบริษัท</label><input id="pwE" type="email" autocomplete="username" placeholder="name@extreme.co.th" required style="width:100%;margin:4px 0 10px">
+ <label class="sub">รหัสผ่าน</label><div style="display:flex;gap:6px;margin:4px 0 12px"><input id="pwP" type="password" autocomplete="current-password" required style="flex:1"><button type="button" class="btn s" onclick="pwP.type=pwP.type==='password'?'text':'password'">👁</button></div>
+ <button class="btn p" id="pwB" style="width:100%;padding:12px">🔑 เข้าสู่ระบบด้วยอีเมลบริษัท</button><p class="sub" id="pwM" style="color:var(--r,#e5484d)"></p>
+ <p class="sub" style="text-align:center">ลืมรหัสผ่าน หรือยังไม่มีรหัส? ติดต่อ Admin ให้ตั้งรหัสชั่วคราวให้</p></form>
+ <div class="sub" style="display:flex;align-items:center;gap:10px;margin:8px 0"><hr style="flex:1;opacity:.3">หรือ<hr style="flex:1;opacity:.3"></div>`}
+async function pwLogin(){const em=pwE.value.trim(),pw=pwP.value;pwM.textContent='';pwB.disabled=true;pwB.textContent='⏳ กำลังตรวจสอบ…';
+ try{const j=await authCall({a:'login',email:em,pw});if(j.mustChange)return pwChangeView(j,pw);pwSet(j);pwGo()}
+ catch(e){pwM.textContent=e.message}finally{if(window.pwB){pwB.disabled=false;pwB.textContent='🔑 เข้าสู่ระบบด้วยอีเมลบริษัท'}}}
+function pwGo(){head('กำลังโหลด…','');v.innerHTML='<div class="t">'+empty('กำลังโหลดข้อมูลจาก Google Sheets…')+'</div>';load()}
+function pwChangeView(j,old){head('ตั้งรหัสผ่าน<span>ใหม่</span>','เข้าครั้งแรกต้องตั้งรหัสผ่านของตัวเองก่อนใช้งาน');window._pwc={s:j.s,old};
+ v.innerHTML=`<div class="t" style="max-width:460px;margin:40px auto"><h2 style="margin:0 0 6px">🔐 ตั้งรหัสผ่านใหม่</h2><p class="sub">${esc(j.email)} · รหัสชั่วคราวใช้ได้ครั้งเดียว กรุณาตั้งรหัสของคุณเอง (มีเวลา 15 นาที)</p>
+ <form onsubmit="event.preventDefault();pwChange()" style="margin-top:12px"><input type="email" value="${esc(j.email)}" autocomplete="username" hidden>
+ <label class="sub">รหัสผ่านใหม่</label><input id="pwN1" type="password" autocomplete="new-password" required style="width:100%;margin:4px 0 10px" oninput="pwHint()">
+ <label class="sub">ยืนยันรหัสผ่านใหม่</label><input id="pwN2" type="password" autocomplete="new-password" required style="width:100%;margin:4px 0 10px" oninput="pwHint()">
+ <p class="sub" id="pwH">${pwRule}</p><button class="btn p" id="pwCB" style="width:100%;padding:12px">บันทึกรหัสผ่านและเข้าใช้งาน</button><p class="sub" id="pwCM" style="color:var(--r,#e5484d)"></p></form></div>`;setTimeout(()=>pwN1.focus(),50)}
+function pwHint(){const a=pwN1.value,b=pwN2.value,ok=[a.length>=8,/[A-Za-z]/.test(a)&&/[0-9]/.test(a),!b||a===b];pwH.innerHTML=['อย่างน้อย 8 ตัว','มีทั้งตัวอักษรและตัวเลข','ช่องยืนยันตรงกัน'].map((t,i)=>(ok[i]?'✅ ':'⬜ ')+t).join(' · ')}
+async function pwChange(){const a=pwN1.value,b=pwN2.value;pwCM.textContent='';if(a!==b){pwCM.textContent='รหัสผ่านสองช่องไม่ตรงกัน';return}
+ pwCB.disabled=true;pwCB.textContent='⏳ กำลังบันทึก…';
+ try{const j=await authCall({a:'change',s:_pwc.s,old:_pwc.old,pw:a});window._pwc=null;pwSet(j);toast('ตั้งรหัสผ่านใหม่แล้ว · ครั้งหน้าใช้รหัสนี้เข้าระบบ');pwGo()}
+ catch(e){pwCM.textContent=e.message;if(e.code==='session')setTimeout(()=>location.reload(),2500)}finally{if(window.pwCB){pwCB.disabled=false;pwCB.textContent='บันทึกรหัสผ่านและเข้าใช้งาน'}}}
+/* ต่ออายุ: ถามรหัสผ่านอีกครั้งในหน้าต่างเล็ก (ไม่ทิ้งงานที่ค้างบันทึก) */
+let _pwr=null;
+function pwRelogin(){if(_pwr)return _pwr;_pwr=new Promise((ok,no)=>{const d=document.createElement('dialog');d.id='pwRD';
+ d.innerHTML=`<form method="dialog" style="min-width:300px"><h3 style="margin:0 0 6px">🔑 เข้าระบบอีกครั้ง</h3><p class="sub">${esc(EMAIL)} · การเข้าระบบหมดอายุ ใส่รหัสผ่านเพื่อทำงานต่อ</p>
+ <input type="email" value="${esc(EMAIL)}" autocomplete="username" hidden><input id="pwRP" type="password" autocomplete="current-password" required style="width:100%;margin:8px 0">
+ <p class="sub" id="pwRM" style="color:var(--r,#e5484d)"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" value="x" id="pwRX">ออกจากระบบ</button><button class="btn p" id="pwRB">เข้าระบบ</button></div></form>`;
+ document.body.appendChild(d);d.showModal();
+ const done=(f,x)=>{d.close();d.remove();_pwr=null;f(x)};
+ d.querySelector('#pwRX').onclick=()=>{done(no,new Error('ออกจากระบบ'));logout()};
+ d.addEventListener('cancel',e=>e.preventDefault());
+ d.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=d.querySelector('#pwRB');b.disabled=true;
+  try{const j=await authCall({a:'login',email:EMAIL,pw:d.querySelector('#pwRP').value});if(j.mustChange){done(no,new Error('ต้องตั้งรหัสใหม่'));localStorage.removeItem('tc-tok');location.reload();return}pwSet(j);done(ok)}
+  catch(x){d.querySelector('#pwRM').textContent=x.message;b.disabled=false}}});return _pwr}
+/* Dev Tool › ผู้ใช้: สถานะรหัสผ่าน · ตั้งรหัสชั่วคราว · บังคับออก */
+let PWST=null,_pwstAt=0;
+async function pwStatus(force){if(!CFG.authUrl||AUTHM!=='pw'||DEMO)return;if(!force&&Date.now()-_pwstAt<60000)return;_pwstAt=Date.now();
+ try{PWST=(await authCall({a:'status',s:TOKEN})).status;if(V==='dev'&&ST.tab==='users')render()}catch(e){}}
+function pwCell(em){if(!CFG.authUrl)return'';if(AUTHM!=='pw')return'<td class="sub">เข้าด้วยอีเมลก่อนจึงจัดการได้</td>';const st=PWST&&PWST[String(em).toLowerCase()];
+ const col={'ใช้งานได้':'var(--g)','รอเปลี่ยนรหัส':'var(--o,#F26522)','ล็อกอยู่':'var(--r,#e5484d)','รหัสชั่วคราวหมดอายุ':'var(--r,#e5484d)'}[st]||'var(--mut,#888)';
+ const e=esc(JSON.stringify(String(em)));return `<td>${st?chip(st,col):'<span class="sub">…</span>'}<div style="margin-top:4px"><button class="btn s" onclick="pwTemp(${e})">🔑 ตั้งรหัสชั่วคราว</button> <button class="btn s" onclick="pwKick(${e})">บังคับออก</button></div></td>`}
+async function pwTemp(em){if(!await askOk('ตั้งรหัสชั่วคราวใหม่ให้ '+em+' ?\nรหัสเดิมของคนนี้จะใช้ไม่ได้ทันที และทุกเครื่องที่เข้าอยู่จะถูกออก'))return;
+ try{const j=await authCall({a:'setTemp',s:TOKEN,email:em});_pwstAt=0;pwStatus(true);
+  dlg.innerHTML=`<h3 style="margin-top:0">🔑 รหัสชั่วคราวของ ${esc(j.email)}</h3><p class="sub">แสดงครั้งเดียว ระบบไม่เก็บรหัสนี้ไว้ · ใช้ได้ ${j.hours} ชั่วโมง · เข้าครั้งแรกต้องตั้งรหัสใหม่</p>
+  <div style="font:600 24px/1.4 monospace;letter-spacing:2px;text-align:center;padding:12px;border:1px dashed var(--o,#F26522);border-radius:10px;margin:10px 0" id="pwTV">${esc(j.temp)}</div>
+  <p class="sub">ส่งให้เจ้าของบัญชีทางช่องทางส่วนตัว (เช่น แชทส่วนตัว) ห้ามโพสต์ในกลุ่ม</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="navigator.clipboard.writeText(pwTV.textContent).then(()=>toast('คัดลอกรหัสแล้ว'))">คัดลอก</button><button class="btn p" onclick="dlg.innerHTML='';dlg.close()">ปิด</button></div>`;
+  dlg.showModal()}catch(e){toast('ตั้งรหัสไม่สำเร็จ: '+e.message)}}
+async function pwKick(em){if(!await askOk('ให้ '+em+' ออกจากระบบทุกเครื่องตอนนี้?'))return;try{await authCall({a:'logoutAll',s:TOKEN,email:em});toast('ให้ '+em+' ออกจากทุกเครื่องแล้ว');if(String(em).toLowerCase()===EMAIL.toLowerCase())setTimeout(logout,800)}catch(e){toast('ไม่สำเร็จ: '+e.message)}}
+if(CFG.authUrl&&window.lg){lg.insertAdjacentHTML('beforebegin',pwForm());lg.classList.remove('p');lg.textContent='เข้าสู่ระบบด้วย Google';const p=lg.parentElement.querySelector('p.sub');if(p)p.textContent='ใช้อีเมลบริษัทที่ได้รับสิทธิ์ · หรือบัญชี Google เดิม'}
 
 if(window.dm)dm.onclick=()=>startDemo();
 lg.onclick=async()=>{try{await login('select_account');head('กำลังโหลด…','');v.innerHTML='<div class="t">'+empty('กำลังโหลดข้อมูลจาก Google Sheets…')+'</div>';await load()}catch(e){lge.textContent='เข้าสู่ระบบไม่สำเร็จ: '+(e.message||e.error||e.type||'')}};
