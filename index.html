@@ -155,7 +155,7 @@ const CFG={clientId:'730724941237-bckstjba2u8lgncckjejuopme8c959vu.apps.googleus
 let PIPW=null,_bip=null;
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();_bip=e;document.getElementById('instBtn').style.display=''});
-addEventListener('appinstalled',()=>{document.getElementById('instBtn').style.display='none';toast('ติดตั้งแอปแล้ว · Windows 11: กด Win + W → เพิ่มวิดเจ็ต TCC ได้')});
+addEventListener('appinstalled',()=>{document.getElementById('instBtn').style.display='none';toast('ติดตั้งแอปแล้ว · เปิดได้จากไอคอนบนหน้าจอ')});
 async function pwaInstall(){if(!_bip)return;_bip.prompt();await _bip.userChoice;_bip=null;document.getElementById('instBtn').style.display='none'}
 if('documentPictureInPicture' in window)document.getElementById('pipBtn').style.display='';
 function sumData(){if(!D)return null;const op=D.tasks.filter(t=>t.status!=='เสร็จ'),lt=op.filter(late),me=op.filter(t=>t.owner===myNick());
@@ -776,7 +776,7 @@ VIEWS.dev=()=>{head(`Dev <span>Tool</span>`,'เปิด/ปิดเมนู 
   <div class="t c6"><h3>ชีทเสริม</h3>${need.map(n=>`<div class="row" style="padding:2px 0"><span style="flex:1">${n}</span><span class="num sub">${n==='Log'?'-':cnt(n)+' แถว'}</span></div>`).join('')}</div>
   <div class="t c12"><h3>เกี่ยวกับระบบ</h3><p class="sub">เวอร์ชันเว็บ ${VER} · ผู้ใช้ ${esc(D.me.email)} (${D.me.role}) · โฮสต์ GitHub Pages · ข้อมูล Google Sheets · คิวรอส่ง ${JSON.parse(LS.get('tc-q','[]')).length} รายการ</p></div></div>`}
  v.innerHTML=h};
-const VER='1.7.3 (09/12/2569)';
+const VER='1.7.4 (09/12/2569)';
 function permRows(){const map={};(D.mods.Permissions||[]).forEach(r=>map[r.c[0]]=[...r.c]);
  document.querySelectorAll('.pm,.pa').forEach(c=>{const k=c.dataset.k;if(!map[k]){const isA=k.startsWith('act:');map[k]=[k,isA?'action':'menu','ใช่','ใช่','ใช่','ใช่','']}map[k][+c.dataset.i]=c.checked?'ใช่':'ไม่'});
  return Object.values(map).map(r=>{while(r.length<7)r.push('');return r.map(x=>x??'')})}
