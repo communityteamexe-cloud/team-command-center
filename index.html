@@ -246,7 +246,11 @@ const BE={
   return out},
  async log(a,s,r,d){try{await gf(SA('sys')+"/values/'Log'!A3:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS",{method:'POST',body:JSON.stringify({values:[[new Date().toLocaleString('sv-SE',{timeZone:'Asia/Bangkok'}),EMAIL,a,s,r,String(d).slice(0,400),'']]})})}catch(e){}},
  async saveTask(o){let row=o.row;const [cur]=await batchGet(["'Tasks'!D3:E"]);
-  if(row){if(o.check!=null&&String((cur[row-3]||[])[0]??'')!==o.check)throw new Error('งานนี้ถูกแก้หรือย้ายโดยคนอื่น กรุณารีเฟรช')}
+  if(row){if(o.check!=null&&String((cur[row-3]||[])[0]??'')!==o.check)throw new Error('งานนี้ถูกแก้หรือย้ายโดยคนอื่น กรุณารีเฟรช');
+   /* กันแก้ทับกัน: ช่องที่เราไม่ได้แก้ แต่คนอื่นแก้ไปแล้ว ให้ใช้ค่าล่าสุดในชีท */
+   const base=o.check!=null&&TORIG[row];if(base){const [sv,sn]=await batchGet([`'Tasks'!B${row}:H${row}`,`'Tasks'!L${row}`]);const S=sv[0]||[],F={team:0,type:1,detail:2,owner:3,priority:4,status:6};
+    for(const f in F){const now=String(S[F[f]]??''),b=String(base[f]??'');if(String(o[f]??'')===b&&now!==b){o[f]=now;_mg=true}}
+    const nn=String(((sn||[])[0]||[])[0]??''),nb=String(base.note??'');if(String(o.note??'')===nb&&nn!==nb){o.note=nn;_mg=true}}}
   else{row=cur.length+3;for(let i=0;i<cur.length;i++)if(!cur[i][0]&&!cur[i][1]){row=i+3;break}}
   let done=o.status==='เสร็จ'?(o.done||D.now):'';
   const v=[o.date||'',o.team||'',o.type||'',o.detail||'',o.owner||'',o.priority||'',o.due||'',o.status||'',done];
@@ -365,8 +369,9 @@ function theme(){const r=document.documentElement;const da=D&&((D.mods.Settings|
 function toggleMode(){const d=document.documentElement.dataset.mode!=='dark';LS.set('tc-mode',d?'dark':'light');theme();toast('เปลี่ยนเป็นโหมด'+(d?'กลางคืน':'กลางวัน')+'แล้ว')}
 
 /* ---------- โหลด / รีเฟรช ---------- */
+let TORIG={},_mg=false;
 async function load(quiet){
- try{const d=await api('getAll');D=d;document.body.classList.remove('pre');setLive(true);render();sumPush();}catch(e){setLive(false);if(!quiet)toast('โหลดข้อมูลไม่สำเร็จ: '+(e.message||e))}
+ try{const d=await api('getAll');D=d;TORIG={};(D.tasks||[]).forEach(t=>TORIG[t.row]={...t});document.body.classList.remove('pre');setLive(true);render();sumPush();}catch(e){setLive(false);if(!quiet)toast('โหลดข้อมูลไม่สำเร็จ: '+(e.message||e))}
 }
 function setLive(on){live.classList.toggle('off',!on);live.querySelector('span').textContent=on?'อัปเดตสด':'ออฟไลน์'}
 setInterval(()=>{if(D&&TOKEN&&Date.now()<TEXP&&(!document.hidden||PIPW)&&!dlg.open&&!ST.pd)load(true);else if(PIPW)pipDraw()},60000);
@@ -776,7 +781,7 @@ VIEWS.dev=()=>{head(`Dev <span>Tool</span>`,'เปิด/ปิดเมนู 
   <div class="t c6"><h3>ชีทเสริม</h3>${need.map(n=>`<div class="row" style="padding:2px 0"><span style="flex:1">${n}</span><span class="num sub">${n==='Log'?'-':cnt(n)+' แถว'}</span></div>`).join('')}</div>
   <div class="t c12"><h3>เกี่ยวกับระบบ</h3><p class="sub">เวอร์ชันเว็บ ${VER} · ผู้ใช้ ${esc(D.me.email)} (${D.me.role}) · โฮสต์ GitHub Pages · ข้อมูล Google Sheets · คิวรอส่ง ${JSON.parse(LS.get('tc-q','[]')).length} รายการ</p></div></div>`}
  v.innerHTML=h};
-const VER='1.7.4 (09/12/2569)';
+const VER='1.7.5 (09/12/2569)';
 function permRows(){const map={};(D.mods.Permissions||[]).forEach(r=>map[r.c[0]]=[...r.c]);
  document.querySelectorAll('.pm,.pa').forEach(c=>{const k=c.dataset.k;if(!map[k]){const isA=k.startsWith('act:');map[k]=[k,isA?'action':'menu','ใช่','ใช่','ใช่','ใช่','']}map[k][+c.dataset.i]=c.checked?'ใช่':'ไม่'});
  return Object.values(map).map(r=>{while(r.length<7)r.push('');return r.map(x=>x??'')})}
@@ -800,7 +805,7 @@ function modView(n){const m=MOD[n],rows=D.mods[n]||[];head(esc(m.t),m.d);
  else if(m.okr)body=`<div class="grid">${L.map(r=>{const p=+r.c[3]?Math.round((+r.c[4]||0)/(+r.c[3])*100):0;return `<div class="t c6" onclick="modForm('OKR',${r.row})" style="cursor:pointer"><h3>${esc(r.c[0])} · ${esc(r.c[5])}<span class="r num">${p}%</span></h3><b>${esc(r.c[1])}</b><div class="sub">${esc(r.c[2])}: ${r.c[4]||0} / ${r.c[3]||0}</div><div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,p)}%"></i></div></div>`}).join('')}</div>`;
  else if(m.sk){const sk=[...new Set(L.map(r=>r.c[1]))],ppl=[...new Set(L.map(r=>r.c[0]))];body=`<div class="t tw"><table><thead><tr><th>ชื่อ</th>${sk.map(s=>`<th>${esc(s)}</th>`).join('')}</tr></thead><tbody>${ppl.map(p=>`<tr><td>${esc(p)}</td>${sk.map(s=>{const r=L.find(x=>x.c[0]===p&&x.c[1]===s);return `<td onclick="${r?`modForm('Skills',${r.row})`:`modForm('Skills',null,['${esc(p)}','${esc(s)}'])`}" style="cursor:pointer">${r?`<span class="lvl">${[1,2,3,4,5].map(i=>`<i class="${i<=+r.c[2]?'f':''}"></i>`).join('')}</span>${r.c[3]==='ใช่'?' 🎓':''}`:'<span class="sub">+</span>'}</td>`}).join('')}</tr>`).join('')}
   <tr><td><b>Backup (ระดับ 3+)</b></td>${sk.map(s=>{const c=L.filter(r=>r.c[1]===s&&+r.c[2]>=3).length;return `<td class="num ${c<2?'bad':''}">${c}${c<2?' ⚠':''}</td>`}).join('')}</tr></tbody></table>${L.length?'':empty('ยังไม่มีข้อมูล')}<p class="sub">⚠ = ทักษะนี้มีคนทำได้ไม่ถึง 2 คน เสี่ยงงานติดที่คนเดียว · 🎓 = สอนคนอื่นได้</p></div>`}
- else body=`<div class="t tw"><table><thead><tr>${m.show.map(i=>`<th>${esc(m.f[i][0])}</th>`).join('')}</tr></thead><tbody>${L.slice().reverse().map(r=>`<tr onclick="modForm('${n}',${r.row})" style="cursor:pointer">${m.show.map(i=>{const f=m.f[i],x=r.c[i];return `<td>${f[1]==='d'?fmtD(x):i===m.st?chip(x,'var(--a1)'):f[1]==='b'?(x==='ใช่'?'✓':''):f[1]==='p'&&x?av(x)+' '+esc(x):esc(String(x).slice(0,120))}</td>`}).join('')}</tr>`).join('')}</tbody></table>${L.length?'':empty('ยังไม่มีข้อมูล กด + เพิ่ม')}</div>`;
+ else body=`<div class="t tw"><table><thead><tr>${m.show.map(i=>`<th>${esc(m.f[i][0])}</th>`).join('')}</tr></thead><tbody>${L.slice().reverse().map(r=>`<tr onclick="modForm('${n}',${r.row})" style="cursor:pointer">${m.show.map(i=>{const f=m.f[i],x=r.c[i];return `<td>${f[1]==='d'?fmtD(x):i===m.st?chip(x,'var(--a1)'):f[1]==='b'?(x==='ใช่'?'✓':x&&x!=='ไม่'?'✓ '+esc(String(x).slice(5,16)):''):f[1]==='p'&&x?av(x)+' '+esc(x):esc(String(x).slice(0,120))}</td>`}).join('')}</tr>`).join('')}</tbody></table>${L.length?'':empty('ยังไม่มีข้อมูล กด + เพิ่ม')}</div>`;
  v.innerHTML=(m.sk?trTabs():'')+(m.sk&&ST.skt&&ST.skt!=='mx'?trView():top+body)}
 async function copyKB(row){const r=D.mods.KB.find(x=>x.row===row);try{await navigator.clipboard.writeText(r.c[2])}catch(e){}const c=[...r.c];c[3]=(+c[3]||0)+1;toast('คัดลอกแล้ว');await api('saveMod','KB',row,c);load(true)}
 async function markRead(row){const r=D.mods.Announce.find(x=>x.row===row),c=[...r.c],me=myNick()||D.me.email;c[5]=[...String(c[5]||'').split(',').map(s=>s.trim()).filter(Boolean),me].join(', ');await api('saveMod','Announce',row,c);toast('รับทราบแล้ว');load(true)}
@@ -851,7 +856,7 @@ async function submitTask(row){const x=formTask();if(row){const o=D.tasks.find(t
  const old=row?D.tasks.find(t=>t.row===row):null;if(old){x.row=row;x.id=old.id;x.check=old.detail;x.done=x.status==='เสร็จ'?old.done:''}dlg.close();
  if(rep)x.note=(x.note?x.note+'\n':'')+'🔁 งานประจำ';await saveTask(x,row?'บันทึกแล้ว':'เพิ่มงานแล้ว');taskNotify(x,old);
  if(rep){const b=x.date||today(),day=rep==='ทุกสัปดาห์'?THD[dd(b).getDay()]:rep==='ทุกเดือน'?String(+b.slice(8)):'';try{await api('saveMod','Recurring',null,[x.detail,x.team,x.type,x.owner,x.priority,rep,day,'เปิด',"'"+today(),'']);toast('ตั้งเป็นงานประจำแล้ว · ระบบสร้างให้ทุกเช้า ('+rep+(day?' '+day:'')+')');load(true)}catch(e){toast('ตั้งงานประจำไม่สำเร็จ: '+(e.message||e))}}}
-async function saveTask(x,msg,undo){try{await api('saveTask',x);toast(msg||'บันทึกแล้ว',undo);load(true)}catch(e){queue(['saveTask',x]);toast(expired()?'ยังไม่ได้บันทึก · กด "ต่ออายุ" แล้วระบบจะบันทึกให้เอง':'ยังไม่ได้บันทึก: '+(e.message||e)+' · จะลองใหม่อัตโนมัติ')}}
+async function saveTask(x,msg,undo){try{await api('saveTask',x);toast((msg||'บันทึกแล้ว')+(_mg?' · มีคนแก้งานนี้พร้อมกัน ระบบรวมข้อมูลให้แล้ว':''),undo);_mg=false;load(true)}catch(e){queue(['saveTask',x]);toast(expired()?'ยังไม่ได้บันทึก · กด "ต่ออายุ" แล้วระบบจะบันทึกให้เอง':'ยังไม่ได้บันทึก: '+(e.message||e)+' · จะลองใหม่อัตโนมัติ')}}
 async function delTask(row){const t=D.tasks.find(x=>x.row===row);if(!askOk('ลบงาน "'+t.detail+'"?'))return;dlg.close();await api('deleteTask',row,t.detail);
  toast('ลบงานแล้ว',()=>api('saveTask',{...t,row:null}).then(()=>load(true)));load(true)}
 function dupTask(row){const t=D.tasks.find(x=>x.row===row);dlg.close();taskForm();setTimeout(()=>{tD.value=t.detail;tT.value=t.team;tT.onchange();tY.value=t.type;tO.value=t.owner;tP.value=t.priority;tN.value=t.note},60)}
